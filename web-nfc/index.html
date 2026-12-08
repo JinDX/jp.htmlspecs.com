@@ -4,11 +4,45 @@
 <head>
     <title>Web NFC</title>
     <meta charset="UTF-8">
-    <link rel="icon" type="image/png" href="https://w3c.github.io/web-nfc/images/webnfc-favicon-simple.png">
-    <script type="module" src="https://w3c.github.io/web-nfc/ndef-record.js"></script>
+    <link rel="icon" type="image/png" href="https://w3c-cg.github.io/web-nfc/images/webnfc-favicon-simple.png">
+    <script type="module" src="https://w3c-cg.github.io/web-nfc/ndef-record.js"></script>
     <script src='https://www.w3.org/Tools/respec/respec-w3c' async class='remove'></script>
     <script class="remove">
         var respecConfig = {
+            postProcess: [function alignOfficialGeneratedIds() {
+                function update(element, id) {
+                    if (!element || element.id === id || document.getElementById(id)) return;
+                    const old = element.id;
+                    const unique = old && document.querySelectorAll('[id]').length &&
+                        [...document.querySelectorAll('[id]')].filter(node => node.id === old).length === 1;
+                    element.id = id;
+                    if (unique) {
+                        for (const link of document.querySelectorAll('a[href^="#"]')) {
+                            if (link.getAttribute("href") === "#" + old) link.setAttribute("href", "#" + id);
+                        }
+                    }
+                }
+                update(document.querySelector("#toc > h2"), "table-of-contents");
+                const refs = document.getElementById("references");
+                if (refs) {
+                    update(refs.querySelector(":scope > .header-wrapper > h2, :scope > h2"), "c-references");
+                    const parts = [...refs.querySelectorAll(":scope > section")];
+                    if (parts.length === 2) {
+                        update(parts[0], "normative-references");
+                        update(parts[1], "informative-references");
+                        update(parts[0].querySelector(".header-wrapper > h3, h3"), "c-1-normative-references");
+                        update(parts[1].querySelector(".header-wrapper > h3, h3"), "c-2-informative-references");
+                    }
+                }
+                update(document.getElementById("x11-3-1-data-that-is-read-is-shared-with-site")?.closest("section"),
+                    "data-that-is-read-is-shared-with-site");
+                update(document.getElementById("x11-3-2-a-site-may-modify-and-overwrite-data-of-tags-that-are-not-made-read-only")?.closest("section"),
+                    "a-site-may-modify-and-overwrite-data-of-tags-that-are-not-made-read-only");
+                update(document.getElementById("x11-3-3-reading-a-fixed-e-g-mounted-tag-may-expose-reading-location")?.closest("section"),
+                    "reading-a-fixed-e-g-mounted-tag-may-expose-reading-location");
+                update(document.getElementById("x11-3-4-multiple-tags-may-be-within-the-reading-field-at-the-same-time")?.closest("section"),
+                    "multiple-tags-may-be-within-the-reading-field-at-the-same-time");
+            }],
             shortName: "web-nfc",
             group: "cg/web-nfc",
             specStatus: "CG-DRAFT",
@@ -184,8 +218,8 @@
     </section>
 
     <!-- - - - - - - - - - - - - - -  Introduction  - - - - - - - - - - - - - - -->
-    <section class="informative">
-        <h2>導入</h2>
+    <section class="informative" id="introduction">
+        <h2 id="x2-introduction">導入</h2>
         <p>
             Web NFC のユーザーシナリオは次のとおりです：デバイスを受動的に給電される NFC タグ（プラスチックカードやステッカーなど）
             に近づけて、データを読み書きします。
@@ -205,8 +239,8 @@
     </section> <!-- Introduction -->
 
     <!-- - - - - - - - - - - - - - -  Terminology - - - - - - - - - - - - - - - -->
-    <section>
-        <h2>用語と慣習</h2>
+    <section id="terminology-and-conventions">
+        <h2 id="x3-terminology-and-conventions">用語と慣習</h2>
         <p>
             使用される拡張バッカス・ノア形式（ABNF）表記は [[RFC5234]] に規定されています。
         </p>
@@ -218,11 +252,11 @@
             <a href="https://www.nfc-forum.org/specs/spec_list/">NFC Forum Technical Specifications</a> を参照してください。
         </p>
         <p>
-            <dfn>NFC adapter</dfn> は、特定のハードウェア要素（NFCチップ）で実装された NFC 機能へのアクセスを提供する基盤プラットフォーム上のソフトウェア実体です。
+            <dfn data-local-lt="NFCアダプター">NFC adapter</dfn> は、特定のハードウェア要素（NFCチップ）で実装された NFC 機能へのアクセスを提供する基盤プラットフォーム上のソフトウェア実体です。
             デバイスは組み込みのものやUSB経由で接続された複数の NFC アダプタを持つ場合があります。
         </p>
         <div>
-            <dfn>NFC tag</dfn> は受動的なNFCデバイスで、<a>blocklisted</a>ではありません。
+            <dfn data-local-lt="NFCタグ">NFC tag</dfn> は受動的なNFCデバイスで、<a>blocklisted</a>ではありません。
             <a>NFC tag</a> は能動的な NFC デバイスが近接しているときに磁気誘導で給電されます。<a>NDEF</a> をサポートする
             <a>NFC tag</a> は単一の <a>NDEF message</a> を含みます。
             <p class="note">
@@ -244,7 +278,7 @@
             軽量のバイナリメッセージ形式です。
         </p>
         <p>
-            <dfn>NDEF message</dfn> は1つ以上のアプリケーション定義の <a>NDEF record</a> をカプセル化します。
+            <dfn data-local-lt="NDEFメッセージ">NDEF message</dfn> は1つ以上のアプリケーション定義の <a>NDEF record</a> をカプセル化します。
             NDEF メッセージは <a>NFC tag</a> に保存されたり、NFC対応デバイス間で交換されたりします。
         </p>
         <p>
@@ -254,13 +288,13 @@
     </section> <!-- Terminology -->
 
 
-    <section class="informative">
-        <h2>NFC 標準</h2>
+    <section class="informative" id="the-nfc-standard">
+        <h2 id="x4-the-nfc-standard">NFC 標準</h2>
         <p>
             NFC は NFC Forum により標準化されており、[[NFC-STANDARDS]] に記述されています。
         </p>
-        <section class="informative">
-            <h3>NDEF 互換のタグタイプ</h3>
+        <section class="informative" id="ndef-compatible-tag-types">
+            <h3 id="x4-1-ndef-compatible-tag-types">NDEF 互換のタグタイプ</h3>
             <p>
                 NFC Forum は、NFC デバイスで操作可能にするために 5 種類の異なるタグタイプのサポートを義務付けています。
                 同様の要件は Android のようなオペレーティングシステムにも求められます。
@@ -325,12 +359,12 @@
             </p>
         </section>
 
-        <section>
-            <h3>
+        <section id="the-ndef-record-and-fields">
+            <h3 id="x4-2-the-ndef-record-and-fields">
                 NDEF レコードとフィールド
             </h3>
             <p>
-                <dfn>NDEF record</dfn> は <a>NDEF message</a> の一部です。各レコードはデータペイロードと関連する
+                <dfn data-local-lt="NDEFレコード">NDEF record</dfn> は <a>NDEF message</a> の一部です。各レコードはデータペイロードと関連する
                 型情報を含むバイナリ構造です。加えて、ペイロードサイズやデータが複数レコードに分割されているか等の
                 データ構造に関する情報も含みます。
             </p>
@@ -345,7 +379,7 @@
                     LENGTH field</a> が続き、どちらもゼロである場合があります。
             </p>
             <div>
-                <dfn>TNF field</dfn>（ビット `0-2`、type name format）は型名の形式を示し、ネイティブな NFC ソフトウェアスタックで露出されることが多いです。
+                <dfn data-local-lt="TNFフィールド">TNF field</dfn>（ビット `0-2`、type name format）は型名の形式を示し、ネイティブな NFC ソフトウェアスタックで露出されることが多いです。
                 このフィールドは以下の NDEF レコードペイロードタイプを表す二進値を取り得ます：
                 <table class="simple">
                     <tr>
@@ -387,7 +421,7 @@
                 </table>
             </div>
             <p>
-                <dfn>IL field</dfn>（ビット `3`、id length）は <a>ID LENGTH field</a> が存在するかを示します。
+                <dfn data-local-lt="ILフィールド">IL field</dfn>（ビット `3`、id length）は <a>ID LENGTH field</a> が存在するかを示します。
                 <a>IL field</a> が `0` の場合、<a>ID field</a> は存在しません。
             </p>
             <p>
@@ -416,39 +450,39 @@
                 <dfn>TYPE LENGTH field</dfn> は <a>TYPE field</a> のバイト長を表す符号なし8ビット整数です。
             </p>
             <p>
-                <dfn>TYPE field</dfn> は <a>PAYLOAD field</a> の構造、エンコーディング、および形式を記述する
+                <dfn data-local-lt="TYPEフィールド">TYPE field</dfn> は <a>PAYLOAD field</a> の構造、エンコーディング、および形式を記述する
                 グローバルに一意で管理された識別子であり、<a>TNF field</a> の値によって決定されます。
             </p>
             <p class="note">
                 [[[!NFC-RTD]]] は <a>TYPE field</a> の名前を大文字小文字を区別せずに比較することを要求しています。
             </p>
             <p>
-                <dfn>ID LENGTH field</dfn> は <a>ID field</a> のバイト長を表す符号なし8ビット整数です。
+                <dfn data-local-lt="ID LENGTHフィールド">ID LENGTH field</dfn> は <a>ID field</a> のバイト長を表す符号なし8ビット整数です。
             </p>
             <p>
-                <dfn>ID field</dfn> は URI 参照（[[RFC3986]]）の形式の識別子で、一意であり絶対または相対にすることができます
+                <dfn data-local-lt="IDフィールド">ID field</dfn> は URI 参照（[[RFC3986]]）の形式の識別子で、一意であり絶対または相対にすることができます
                 （後者の場合、アプリケーションはベースURIを提供しなければなりません）。中間および終端のチャンクレコードは
                 <a>ID field</a> を持ってはならず、他のレコードは持つことができます。
             </p>
             <p>
-                <dfn>PAYLOAD LENGTH field</dfn> は <a>PAYLOAD field</a> のバイト長を示します。
+                <dfn data-local-lt="PAYLOAD LENGTHフィールド">PAYLOAD LENGTH field</dfn> は <a>PAYLOAD field</a> のバイト長を示します。
                 <a>SR field</a> が `1` の場合、そのサイズは1バイトで、そうでなければ4バイトであり、
                 それぞれ8ビットまたは32ビットの符号なし整数を表します。
             </p>
             <p>
-                <dfn>PAYLOAD field</dfn> はアプリケーションのバイトを運びます。データの内部構造は NDEF にとって不透明です。
+                <dfn data-local-lt="PAYLOADフィールド">PAYLOAD field</dfn> はアプリケーションのバイトを運びます。データの内部構造は NDEF にとって不透明です。
                 後述の特定のケースでは、このフィールドがデータとして <a>NDEF message</a> を含む場合があります。
             </p>
         </section>
 
         <section id="ndef-record-types">
-            <h3>
+            <h3 id="x4-3-ndef-record-types">
                 NDEF レコードの種類
             </h3>
             <section id="empty-ndef-record-tnf-0">
-                <h4>空の NDEF レコード（TNF 0）</h4>
+                <h4 id="x4-3-1-empty-ndef-record-tnf-0">空の NDEF レコード（TNF 0）</h4>
                 <p>
-                    <dfn>empty record</dfn> の <a>TYPE LENGTH field</a>、
+                    <dfn data-local-lt="空のレコード">empty record</dfn> の <a>TYPE LENGTH field</a>、
                     <a>ID LENGTH field</a>、および <a>PAYLOAD LENGTH field</a> は `0` でなければならず、
                     したがって <a>TYPE field</a>、<a>ID field</a>、および <a>PAYLOAD field</a> は存在してはなりません。
                 </p>
@@ -472,7 +506,7 @@
                 </p>
 
                 <section id="well-known-local-types">
-                    <h4>Well-known ローカル型</h4>
+                    <h4 id="x4-3-2-1-well-known-local-types">Well-known ローカル型</h4>
                     <p>
                         NFC Forum の <dfn>local type</dfn> は NFC Forum またはアプリケーションによって定義され、
                         常に小文字の文字または数字で始まります。これらは通常、包含するレコードのローカルコンテキスト内でのみ一意な短い文字列です。
@@ -487,15 +521,15 @@
             </section> <!-- Well-known (TNF 1) types -->
 
             <section id="well-known-global-types">
-                <h4>Well-known グローバル型</h4>
+                <h4 id="x4-3-3-well-known-global-types">Well-known グローバル型</h4>
                 <p>
                     NFC Forum の <dfn>global type</dfn> は NFC Forum によって定義・管理され、通常は大文字で始まります。
                     例：テキストのための "`T`"、URL のための "`U`"、スマートポスターの "`Sp`"、
                     署名の "`Sig`"、ハンドオーバーキャリアの "`Hc`"、ハンドオーバー要求の "`Hr`"、ハンドオーバー選択の "`Hs`" など。
                 </p>
 
-                <section>
-                    <h5>テキストレコード</h5>
+                <section id="text-record">
+                    <h5 id="x4-3-3-1-text-record">テキストレコード</h5>
                     <div>
                         <dfn>Text record</dfn> は [[NDEF-TEXT]] で定義された [=well-known type record=] です。
                         <a>TNF field</a> は `1` で、<a>TYPE field</a> は "`T`"（`0x54`）です。
@@ -511,8 +545,8 @@
                     </div>
                 </section>
 
-                <section>
-                    <h5>URI レコード</h5>
+                <section id="uri-record">
+                    <h5 id="x4-3-3-2-uri-record">URI レコード</h5>
                     <p>
                         <dfn>URI record</dfn> は [[NDEF-URI]] で定義されています。
                         <a>TNF field</a> は `1`、<a>TYPE field</a> は "`U`"（`0x55`）です。
@@ -526,8 +560,8 @@
                     </p>
                 </section>
 
-                <section>
-                    <h5>スマートポスター（Smart poster）レコード</h5>
+                <section id="smart-poster-record">
+                    <h5 id="x4-3-3-3-smart-poster-record">スマートポスター（Smart poster）レコード</h5>
                     <div>
                         <dfn>Smart poster</dfn> は [[NDEF-SMARTPOSTER]] に定義されており、
                         ペイロードとして <a>NDEF message</a> を含む NDEF レコードとして指定の Web コンテンツを記述します。以下のレコードを含むことがあります：
@@ -558,7 +592,7 @@
                             <li>
                                 1 つのオプションの <dfn>size record</dfn> があり、<a>smart poster</a> 固有の [=local type name=] "`s`"
                                 を持ち、
-                                <a>PAYLOAD field</a> は URI レコードで参照されるオブジェクトのサイズを示す 4 バイトの 32 ビット符号なし整数を含みます。
+                                <a>PAYLOAD field</a> は、<a>URI record</a>（<a>smart poster</a> のレコード）内の URL が参照するオブジェクトのサイズを示す、4 バイトの 32 ビット符号なし整数を含みます。
                             </li>
                             <li>
                                 1 つのオプションの <dfn>action record</dfn> があり、<a>smart poster</a> 固有の [=local type name=]
@@ -620,8 +654,8 @@
                     </div>
                 </section>
 
-                <section>
-                    <h5>署名レコード</h5>
+                <section id="signature-records">
+                    <h5 id="x4-3-3-4-signature-records">署名レコード</h5>
                     <p>
                         <dfn>NDEF Signature</dfn> は [[NDEF-SIGNATURE]] で定義されています。
                         その <a>TYPE field</a> は "`Sig`"（`0x53`, `0x69`, `0x67`）を含み、
@@ -632,8 +666,8 @@
                     </p>
                 </section>
 
-                <section>
-                    <h5>ハンドオーバーレコード</h5>
+                <section id="handover-records">
+                    <h5 id="x4-3-3-5-handover-records">ハンドオーバーレコード</h5>
                     <p>
                         <dfn>NFC handover</dfn> は [[NFC-HANDOVER]] で定義されており、
                         Bluetooth や WiFi のような代替通信キャリアのネゴシエーションと有効化を可能にする対応するメッセージ構造です。
@@ -651,7 +685,7 @@
                     MIME type records（TNF 2）
                 </h4>
                 <div>
-                    <dfn>MIME type record</dfn> は関連付けられた <a>MIME type</a> を持つバイナリデータを格納するレコードです。
+                    <dfn data-local-lt="MIMEタイプレコード">MIME type record</dfn> は関連付けられた <a>MIME type</a> を持つバイナリデータを格納するレコードです。
                     <ndef-record header="*,*,*,*,*,2 (MIME)" content="*,*,*,SERIALIZED MIME TYPE,*,MIME TYPE PAYLOAD"
                         short>
                     </ndef-record>
@@ -663,7 +697,7 @@
                     Absolute-URL records（TNF 3）
                 </h4>
                 <p>
-                    <dfn>absolute-URL record</dfn> では <a>TYPE field</a> が
+                    <dfn data-local-lt="絶対URLレコード">absolute-URL record</dfn> では <a>TYPE field</a> が
                     <a>absolute-URL string</a> を含み、ペイロードではありません。
                 </p>
                 <p class=note>
@@ -684,7 +718,7 @@
                     External type records（TNF 4）
                 </h4>
                 <p>
-                    NFC Forum の <dfn data-no-export="">external type record</dfn> は
+                    NFC Forum の <dfn data-no-export="" data-local-lt="外部タイプレコード">external type record</dfn> は
                     アプリケーション指定のデータタイプ用で、[[[NFC-RTD]]] に定義されています。
                 </p>
                 <p>
@@ -704,7 +738,7 @@
                     Unknown type records（TNF 5）
                 </h4>
                 <p>
-                    <dfn>unknown record</dfn> は関連付けられた <a>MIME type</a> を持たない不透明なデータを格納するレコードであり、
+                    <dfn data-local-lt="不明なレコード">unknown record</dfn> は関連付けられた <a>MIME type</a> を持たない不透明なデータを格納するレコードであり、
                     `application/octet-stream` のデフォルト <a>MIME type</a> が想定され得ます。
                     [[NFC-NDEF]] 仕様は、<a>NDEF</a> パーサーがペイロードを処理せずに保存または転送することを推奨しています。
                 </p>
@@ -762,8 +796,8 @@
         </section>
     </section> <!-- NFC Standard -->
 
-    <section class="informative">
-        <h3>ユースケース</h3>
+    <section class="informative" id="use-cases">
+        <h3 id="x5-use-cases">ユースケース</h3>
         <p>
             いくつかの NFC ユーザーシナリオは
             <a
@@ -773,8 +807,8 @@
             ドキュメントに列挙されています。基本的な Web NFC の相互作用は以下の通りです。
         </p>
 
-        <section>
-            <h3><a>NFC tag</a> の読み取り</h3>
+        <section id="reading-an-nfc-tag">
+            <h3 id="x5-1-reading-an-nfc-tag"><a>NFC tag</a> の読み取り</h3>
             <p>
                 Web NFC を使用している <a>top-level browsing context</a> の {{Document}} が
                 可視状態のときに、<a>NDEF message</a> を含む <a>NFC tag</a> を読み取ります。
@@ -782,8 +816,8 @@
             </p>
         </section>
 
-        <section>
-            <h3><a>NFC tag</a> への書き込み</h3>
+        <section id="writing-to-an-nfc-tag">
+            <h3 id="x5-2-writing-to-an-nfc-tag"><a>NFC tag</a> への書き込み</h3>
             <div>
                 ユーザーが <a>NFC tag</a> に書き込み可能なウェブページを開きます。書き込み操作には次のいずれかが含まれます：
                 <ol>
@@ -806,8 +840,8 @@
             </p>
         </section>
 
-        <section>
-            <h3><a>NFC tag</a> を読み取り専用にする</h3>
+        <section id="making-an-nfc-tag-read-only">
+            <h3 id="x5-3-making-an-nfc-tag-read-only"><a>NFC tag</a> を読み取り専用にする</h3>
             <div>
                 ユーザーが <a>NFC tag</a> を恒久的に読み取り専用にできるウェブページを開きます。操作には次のいずれかが含まれます：
                 <ol>
@@ -827,8 +861,8 @@
             </p>
         </section>
 
-        <section>
-            <h3>複数の <a>NFC adapter</a> のサポート</h3>
+        <section id="support-for-multiple-nfc-adapters">
+            <h3 id="x5-4-support-for-multiple-nfc-adapters">複数の NFC adapter のサポート</h3>
             <p>
                 ユーザーは内蔵アダプタに加えて、1 台以上の外部 <a>NFC adapter</a> をデバイスに接続する場合があります。ユーザーは任意の
                 <a>NFC adapter</a> を使用できます。
@@ -836,8 +870,8 @@
         </section>
     </section> <!-- Use Cases -->
 
-    <section class="informative">
-        <h3>機能</h3>
+    <section class="informative" id="features">
+        <h3 id="x6-features">機能</h3>
         <div>
             Web NFC 仕様のハイレベルな機能は次のとおりです：
             <ol>
@@ -861,14 +895,14 @@
     </section> <!-- Features -->
 
     <!-- - - - - - - - - - - - - - Usage Examples - - - - - - - - - - - - - - -->
-    <section class="informative">
-        <h2>例</h2>
+    <section class="informative" id="examples">
+        <h2 id="x7-examples">例</h2>
         <p>
             本セクションでは、開発者が本仕様のさまざまな機能をどのように利用できるかを示します。
         </p>
 
-        <section>
-            <h3>機能サポート</h3>
+        <section id="feature-support">
+            <h3 id="x7-1-feature-support">機能サポート</h3>
             <p>
                 Web NFC がサポートされているかどうかの検出は {{NDEFReader}} オブジェクトをチェックすることで行えます。
                 ただし、これは NFC ハードウェアが利用可能であることを保証するものではありません。
@@ -878,8 +912,8 @@
     </pre>
         </section>
 
-        <section>
-            <h3>データ書き込みに関する一般情報</h3>
+        <section id="general-information-about-writing-data">
+            <h3 id="x7-2-general-information-about-writing-data">データ書き込みに関する一般情報</h3>
             <p>
                 データの書き込みは概して簡単ですが、NFC での書き込みの仕組みに関していくつか注意点があります。
             </p>
@@ -904,8 +938,8 @@
             </p>
         </section>
 
-        <section>
-            <h3>テキスト文字列を書き込む</h3>
+        <section id="write-a-text-string">
+            <h3 id="x7-3-write-a-text-string">テキスト文字列を書き込む</h3>
             <p>
                 テキスト文字列を NFC タグに書き込むのは簡単です。
             </p>
@@ -921,8 +955,8 @@
     </pre>
         </section>
 
-        <section>
-            <h3>URL を書き込む</h3>
+        <section id="write-a-url">
+            <h3 id="x7-4-write-a-url">URL を書き込む</h3>
             <p>
                 URL タイプの NDEF レコードを書き込むには、NDEFMessage を使用します。ここでは async/await を利用します。
             </p>
@@ -938,8 +972,8 @@
     </pre>
         </section>
 
-        <section>
-            <h3>書き込み中の初期読み取りの扱い</h3>
+        <section id="handling-initial-reads-while-writing">
+            <h3 id="x7-5-handling-initial-reads-while-writing">書き込み中の初期読み取りの扱い</h3>
             <p>
                 書き込むにはタグが見つかって読み取られる必要があります。これにより、既存データやシリアル番号を確認して
                 実際に書き込みたいタグかどうかを判断することができます。
@@ -982,8 +1016,8 @@
     </pre>
         </section>
 
-        <section>
-            <h3>タイムアウト付きで書き込みをスケジュールする</h3>
+        <section id="scheduling-a-write-with-a-timeout">
+            <h3 id="x7-6-scheduling-a-write-with-a-timeout">タイムアウト付きで書き込みをスケジュールする</h3>
             <p>
                 書き込み操作に時間制限を設けることが有用な場合があります。例えばユーザーにタグをタッチするよう促し、
                 一定時間内にタグが見つからなければタイムアウトする、という場合です。
@@ -1016,8 +1050,8 @@
     </pre>
         </section>
 
-        <section>
-            <h3>スキャンエラーの処理</h3>
+        <section id="handle-scanning-errors">
+            <h3 id="x7-7-handle-scanning-errors">スキャンエラーの処理</h3>
             <p>
                 この例は {{NDEFReader/scan}} のプロミスが拒否された場合や `readingerror` が発火した場合に何が起きるかを示します。
             </p>
@@ -1037,8 +1071,8 @@
     </pre>
         </section>
 
-        <section>
-            <h3>単一タグを一度だけ読み取る</h3>
+        <section id="read-a-single-tag-once">
+            <h3 id="x7-8-read-a-single-tag-once">単一タグを一度だけ読み取る</h3>
             <p>
                 この例は単一のタグを読み取ってポーリングを停止する便利関数を簡単に作る方法を示し、
                 不要な作業を減らしてバッテリ寿命を節約します。
@@ -1067,8 +1101,8 @@
     </pre>
         </section>
 
-        <section>
-            <h3>タグからデータを読み、空のタグに書き込む</h3>
+        <section id="read-data-from-tag-and-write-to-empty-ones">
+            <h3 id="x7-9-read-data-from-tag-and-write-to-empty-ones">タグからデータを読み、空のタグに書き込む</h3>
             <p>
                 この例はタグ上に保存できるさまざまな種類のデータを読み取る方法を示します。タグが未フォーマットまたは空のレコードを含む場合、
                 値 "Hello World" のテキストメッセージを書き込みます。
@@ -1120,8 +1154,8 @@
     </pre>
         </section>
 
-        <section>
-            <h3>NFC タグでゲーム進捗を保存・復元する</h3>
+        <section id="save-and-restore-game-progress-with-an-nfc-tag">
+            <h3 id="x7-10-save-and-restore-game-progress-with-an-nfc-tag">NFC タグでゲーム進捗を保存・復元する</h3>
             <p>
                 関連するデータソースのフィルタリングはカスタムレコード識別子（この場合 "`/my-game-progress`"）を使用して行えます。
                 データを読み取ると直ちにカスタム NDEF データレイアウトで書き込みを行いゲーム進捗を更新します。
@@ -1153,8 +1187,8 @@
     </pre>
         </section>
 
-        <section>
-            <h3>JSON を書き込み・読み取り（直列化・逆直列化）</h3>
+        <section id="write-and-read-json-serialized-and-deserialized">
+            <h3 id="x7-11-write-and-read-json-serialized-and-deserialized">JSON を書き込み・読み取り（直列化・逆直列化）</h3>
             <p>
                 JSON データの保存と受信は、直列化と逆直列化で簡単に行えます。
             </p>
@@ -1195,8 +1229,8 @@
     </pre>
         </section>
 
-        <section>
-            <h3>データを書き込み既存データを出力する</h3>
+        <section id="write-data-and-print-out-existing-data">
+            <h3 id="x7-12-write-data-and-print-out-existing-data">データを書き込み既存データを出力する</h3>
             <p>
                 データの書き込みには <a>NFC tag</a> をタップする必要があります。
             </p>
@@ -1220,8 +1254,8 @@
     </pre>
         </section>
 
-        <section>
-            <h3>NDEF メッセージのリスニングを停止する</h3>
+        <section id="stop-listening-to-ndef-messages">
+            <h3 id="x7-13-stop-listening-to-ndef-messages">NDEF メッセージのリスニングを停止する</h3>
             <p>
                 {{NDEFScanOptions/signal}} を使用して 3 秒間 NDEF メッセージを読み取ります。
             </p>
@@ -1243,8 +1277,8 @@
     </pre>
         </section>
 
-        <section>
-            <h3>スマートポスターメッセージを書き込む</h3>
+        <section id="write-a-smart-poster-message">
+            <h3 id="x7-14-write-a-smart-poster-message">スマートポスターメッセージを書き込む</h3>
             <pre class="example">
       const ndef = new NDEFReader();
       const encoder = new TextEncoder();
@@ -1289,8 +1323,8 @@
     </pre>
         </section>
 
-        <section>
-            <h3>NDEF メッセージをペイロードに含む外部レコードを読み取る</h3>
+        <section id="read-an-external-record-with-an-ndef-message-as-payload">
+            <h3 id="x7-15-read-an-external-record-with-an-ndef-message-as-payload">NDEF メッセージをペイロードに含む外部レコードを読み取る</h3>
             <p>
                 外部タイプレコードはアプリケーション定義のレコードを作成するために使用できます。
                 これらのレコードはペイロードとして <a>NDEF message</a> を含むことがあり、
@@ -1342,8 +1376,8 @@
     </pre>
         </section>
 
-        <section>
-            <h3>NDEF メッセージをペイロードに含む外部レコードを書き込む</h3>
+        <section id="write-an-external-record-with-an-ndef-message-as-payload">
+            <h3 id="x7-16-write-an-external-record-with-an-ndef-message-as-payload">NDEF メッセージをペイロードに含む外部レコードを書き込む</h3>
             <p>
                 外部タイプレコードは、ペイロードとして <a>NDEF message</a> を含むようなアプリケーション定義レコードを作成するために使用できます。
             </p>
@@ -1374,8 +1408,8 @@
     </pre>
         </section>
 
-        <section>
-            <h3>外部レコード内の不明レコードを読み書きする</h3>
+        <section id="write-and-read-unknown-records-inside-an-external-record">
+            <h3 id="x7-17-write-and-read-unknown-records-inside-an-external-record">外部レコード内の不明レコードを読み書きする</h3>
             <p>
                 不明タイプレコードは開発者がその意味を知っている場合、外部タイプレコード内で有用であり、
                 そのため MIME タイプを指定する必要を避けられます。
@@ -1418,8 +1452,8 @@
     </pre>
         </section>
 
-        <section>
-            <h3>NFC タグを恒久的に読み取り専用にする</h3>
+        <section id="make-an-nfc-tag-permanently-read-only">
+            <h3 id="x7-18-make-an-nfc-tag-permanently-read-only">NFC タグを恒久的に読み取り専用にする</h3>
             <p>
                 NFC タグを恒久的に読み取り専用にすることは簡単です。
             </p>
@@ -1446,8 +1480,8 @@
     </section> <!-- Usage examples -->
 
     <!-- - - - - - - - - - - - - Data representation - - - - - - - - - - - - - -->
-    <section>
-        <h2>データ表現</h2>
+    <section id="data-representation">
+        <h2 id="x8-data-representation">データ表現</h2>
         <section>
             <h3>The <dfn>NDEFMessage</dfn> interface</h3>
             <p>
@@ -1473,6 +1507,48 @@
             <p data-dfn-for="NDEFMessageInit">
                 <dfn>NDEFMessageInit</dfn> 辞書は <a>NDEF message</a> を初期化するために使用されます。
             </p>
+            <p>
+                <dfn data-dfn-for="NDEFMessage">constructor()</dfn>の手順は次のとおりです。
+            </p>
+            <ol class=algorithm>
+                <li>
+                    |messageInit:NDEFMessageInit| を与えて <a>create NDEFRecord objects</a> を実行した結果を |records| とします。
+                </li>
+                <li>
+                    [=this=] の {{NDEFMessage/records}} を |records| に設定します。
+                </li>
+            </ol>
+            <p>
+                |messageInit:NDEFMessageInit| が与えられたとき、<dfn>create NDEFRecord objects</dfn> を実行するには次の手順に従います。
+            </p>
+            <ol class=algorithm>
+                <li>
+                    |messageInit|、`""`、`0` を与えて <a>create NDEF message</a> を実行した結果を |output| とします。
+                    <p class="note">
+                        |messageInit| 内のレコードが一つでも無効なら例外を投げます。そのため、このコンストラクターが受け付ける入力は {{NDEFReader/write()}} と同じです。
+                    </p>
+                </li>
+                <li>
+                    |records| を空の <a>list</a> とします。
+                </li>
+                <li>
+                    [= list/For each =]：対象となる [= list/indices =] は |messageInit| の {{NDEFMessageInit/records}} のものです。各 |index| について：
+                    <ol>
+                        <li>
+                            |record:NDEFRecord| を [=new=] {{NDEFRecord}} とします。
+                        </li>
+                        <li>
+                            <a>initialize an NDEFRecord</a> を実行します。引数は |record|、|messageInit| の {{NDEFMessageInit/records}}[|index|]、|output|[|index|] です。
+                        </li>
+                        <li>
+                            |records| に |record| を [= list/Append =] します。
+                        </li>
+                    </ol>
+                </li>
+                <li>
+                    |records| を返します。
+                </li>
+            </ol>
         </section>
 
         <section data-dfn-for="NDEFRecord">
@@ -1528,7 +1604,7 @@
                 エンコーディング名（encoding name）を表します。
             </p>
             <p>
-                <dfn>lang</dfn> 属性は、エンコードされた場合のペイロードの言語タグ（language tag）を表します。
+                <dfn>lang</dfn> 属性は、エンコードされた場合のペイロードの<a data-lt="language tag">言語タグ</a>を表します。
             </p>
             <p>
                 <dfn>language tag</dfn> は [[BCP47]] 仕様で定義された <code>Language-Tag</code> の生成規則に一致する <a>string</a> です
@@ -1536,7 +1612,7 @@
                     Registry</a> を参照してください）。
                 言語範囲は U+002D ハイフンマイナス ("-") で区切られた 1 つ以上の <dfn>subtags</dfn> で構成されます。
                 例えば '<code>en-AU</code>' はオーストラリアで話される英語を表し、'<code>fr-CA</code>' はカナダで話されるフランス語を表します。
-                [[RFC5646]] セクション2.2.9 の有効性基準を満たし、IANA レジストリへの参照なしに検証可能な言語タグは構造的に有効と見なされます。
+                [[RFC5646]] セクション2.2.9 の有効性基準を満たし、IANA レジストリへの参照なしに検証可能な <a data-lt="language tag">言語タグ</a> は構造的に有効と見なされます。
             </p>
             <p>
                 <dfn>data</dfn> プロパティは <a>PAYLOAD field</a> のデータを表します。
@@ -1565,6 +1641,72 @@
                 <a>NDEFRecordInit</a> のデータ型から <a>NDEF record</a> 型へのマッピングは、
                 アルゴリズム的な手順で示されており、[[[#steps-receiving]]] および [[[#writing-content]]] セクションで説明されています。
             </p>
+            <p>
+                <dfn data-dfn-for="NDEFRecord">constructor()</dfn>の手順は次のとおりです。
+            </p>
+            <ol class=algorithm>
+                <li>
+                    |recordInit:NDEFRecordInit|、`""`、`0` を与えて <a>create NDEF record</a> を実行した結果を |ndef| とします。
+                    <p class="note">
+                        |recordInit| が無効なら例外を投げます。コンテキストは `""` なので、別のレコードのペイロードとしてのみ有効な <a>local type</a> でも例外を投げます。
+                    </p>
+                </li>
+                <li>
+                    <a>initialize an NDEFRecord</a> を実行します。引数は [=this=]、|recordInit|、|ndef| です。
+                </li>
+            </ol>
+            <p>
+                <dfn>initialize an NDEFRecord</dfn> には、|record:NDEFRecord|、|recordInit:NDEFRecordInit|、|ndef| を受け取り、次の手順を実行します。ここで |ndef| は <a>NDEF record</a> であり、<a>create NDEF record</a> が |recordInit| に対して返したものです。
+            </p>
+            <ol class=algorithm>
+                <li>
+                    |recordType:string| を |recordInit| の {{NDEFRecordInit/recordType}} とします。
+                </li>
+                <li>
+                    |record| の {{NDEFRecord/recordType}} を |recordType| に設定します。
+                </li>
+                <li>
+                    |record| の {{NDEFRecord/id}} を、|recordInit| の {{NDEFRecordInit/id}} が [= map/exists =] するならその値に、そうでなければ null に設定します。
+                </li>
+                <li>
+                    |recordType| が「`mime`」なら、|record| の {{NDEFRecord/mediaType}} を <a>ASCII decode</a> の結果に設定します。デコードの入力は |ndef| の <a>TYPE field</a> です。それ以外の場合は null に設定します。
+                </li>
+                <li>
+                    |recordType| が「`text`」なら：
+                    <ol>
+                        <li>
+                            |record| の {{NDEFRecord/encoding}} を、|recordInit| の {{NDEFRecordInit/encoding}} が [= map/exists =] するならその値に、そうでなければ「`utf-8`」に設定します。
+                        </li>
+                        <li>
+                            |recordInit| の {{NDEFRecordInit/lang}} が [= map/exists =] するなら、|record| の {{NDEFRecord/lang}} をその値に設定します。それ以外の場合は [=document element=] の <a data-cite="HTML#attr-lang">lang</a> 属性の値に、その値が空文字列なら「`en`」に設定します。
+                        </li>
+                    </ol>
+                </li>
+                <li>
+                    そうでなければ、|record| の {{NDEFRecord/encoding}} と {{NDEFRecord/lang}} を null に設定します。
+                </li>
+                <li>
+                    |bytes| を null とします。
+                </li>
+                <li>
+                    |recordType| が「`text`」、「`url`」、「`absolute-url`」のいずれかであり、|recordInit| の {{NDEFRecordInit/data}} が {{DOMString}} なら、その値に <a>UTF-8 encode</a> を実行した結果を |bytes| に設定します。
+                </li>
+                <li>
+                    それ以外で、|recordType| が「`empty`」ではなく、|recordInit| の {{NDEFRecordInit/data}} が {{BufferSource}} なら、その値が保持するバイトのコピーを |bytes| に設定します。
+                    <p class="note">
+                        「`empty`」レコードは与えられた {{NDEFRecordInit/data}} を無視するため、その {{NDEFRecord/data}} は常に null になります。
+                    </p>
+                </li>
+                <li>
+                    それ以外で、|recordType| が「`empty`」ではないなら、|bytes| を |ndef| の <a>PAYLOAD field</a> に、フィールドがなければ空の <a>byte sequence</a> に設定します。
+                    <p class="note">
+                        これは |recordInit| の {{NDEFRecordInit/data}} が {{NDEFMessageInit}} の場合です。このとき |bytes| は符号化された <a>NDEF message</a> であり、{{NDEFRecord/toRecords()}} が解析します。
+                    </p>
+                </li>
+                <li>
+                    |bytes| が null なら、|record| の {{NDEFRecord/data}} を null に設定します。それ以外の場合は新しい {{DataView}} に設定します。そのビューのバッファーは、|bytes| を保持する新しい {{ArrayBuffer}} です。
+                </li>
+            </ol>
             <p>
                 <dfn>convert NDEFRecord.data bytes</dfn> を実行するには、
                 |record:NDEFRecord| が与えられたとき、次の手順を実行してください：
@@ -1606,27 +1748,27 @@
                 </dd>
                 <dt>The "<dfn>text</dfn>" string</dt>
                 <dd>
-                    Text record を表す値。
+                    <a>Text record</a> を表す値。
                 </dd>
                 <dt>The "<dfn>url</dfn>" string</dt>
                 <dd>
-                    URI record を表す値。
+                    <a>URI record</a> を表す値。
                 </dd>
                 <dt>The "<dfn>smart-poster</dfn>" string</dt>
                 <dd>
-                    Smart poster レコードを表す値。
+                    <a>Smart poster</a> レコードを表す値。
                 </dd>
                 <dt>The "<dfn>absolute-url</dfn>" string</dt>
                 <dd>
-                    absolute-URL record を表す値。
+                    <a>absolute-URL record</a> を表す値。
                 </dd>
                 <dt>The "<dfn>mime</dfn>" string</dt>
                 <dd>
-                    MIME type record を表す値。
+                    <a>MIME type record</a> を表す値。
                 </dd>
                 <dt>The "<dfn>unknown</dfn>" string</dt>
                 <dd>
-                    unknown record を表す値。
+                    <a>unknown record</a> を表す値。
                 </dd>
             </dl>
             <p>
@@ -1635,7 +1777,7 @@
             </p>
             <p>
                 アプリケーションは <dfn>local type name</dfn> を使用することもできます。これは小文字または数字で始まらなければならない文字列で、
-                NFC Forum の [=local type=] を表します。通常、親レコードのペイロードである <a>NDEFMessage</a> のレコード内で使用されます（例：smart poster）。
+                NFC Forum の [=local type=] を表します。通常、<a>NDEFMessage</a> のレコード内で使用されます。そのメッセージは親 <a>NDEFRecord</a> のペイロードです（例：<a>smart poster</a>）。
                 <a>local type</a> のコンテキストは、このレコードが属する <a>NDEFMessage</a> をペイロードとする親レコードであり、
                 <a>local type name</a> はそのコンテキストで他の型名と競合しないようにするべきです。
             </p>
@@ -1655,13 +1797,13 @@
                 それぞれ名前空間識別子 (NID) "`nfc`" と名前空間固有文字列 (NSS) "`wkt`" および "`ext`" を省略します。つまり、
                 "`urn:nfc:wkt:`" および "`urn:nfc:ext:`" プレフィックスを省略します。
                 例えば "`urn:nfc:ext:company.com:a`" は "`company.com:a`" として格納され、
-                Text record の <a>well-known type records</a> は "`urn:nfc:wkt:T`" ですが、"`T`" として格納されます。
+                <a>well-known type records</a> の <a>Text record</a> は "`urn:nfc:wkt:T`" ですが、"`T`" として格納されます。
             </p>
 
         </section>
 
         <section id="data-mapping">
-            <h3>データマッピング</h3>
+            <h3 id="x8-4-data-mapping">データマッピング</h3>
             <p>
                 [[[#writing-content]]] セクションで使用されるように、<a>NDEFRecordInit</a> のデータ型から
                 <a>NDEF record</a> 型へのマッピングは次の通りです：
@@ -1838,8 +1980,8 @@
     </section> <!-- Data types and content -->
 
 
-    <section data-dfn-for="NDEFReader" data-link-for="NDEFReader">
-        <h2>NDEFReader オブジェクト</h2>
+    <section data-dfn-for="NDEFReader" data-link-for="NDEFReader" id="the-ndefreader-object">
+        <h2 id="x9-the-ndefreader-object">NDEFReader オブジェクト</h2>
         <p>
             <dfn>NDEFReader</dfn> は、タグなどのデバイスが磁気誘導フィールド内にあるときに
             <a>browsing context</a> に NFC 機能を公開し、<a>NDEF messages</a> を読み取ります。
@@ -1887,6 +2029,23 @@
             <a>NDEFMessageInit</a> データで新規イベントを初期化するために使用されます。
             <dfn>serialNumber</dfn> が存在しない、または null の場合、空文字列でイベントを初期化します。
         </p>
+        <p>
+            <dfn data-dfn-for="NDEFReader">constructor()</dfn>の手順は何もしません。新しいオブジェクトの内部スロットは、以下に示す初期値を持ちます。
+        </p>
+        <p>
+            <a data-cite="DOM#concept-event-constructor-ext">event constructing steps</a> は {{NDEFReadingEvent}} に適用されます。|event| と |eventInitDict:NDEFReadingEventInit| を受け取り、次の手順を実行します。
+        </p>
+        <ol class=algorithm>
+            <li>
+                |event| の {{NDEFReadingEvent/serialNumber}} を |eventInitDict| の {{NDEFReadingEventInit/serialNumber}} に、その値が null なら空文字列に設定します。
+            </li>
+            <li>
+                <a>create NDEFRecord objects</a> を実行します。入力は |eventInitDict| の {{NDEFReadingEventInit/message}} とし、その結果を |records| とします。
+            </li>
+            <li>
+                |event| の {{NDEFReadingEvent/message}} を [=new=] {{NDEFMessage}} に設定します。その {{NDEFMessage/records}} は |records| です。
+            </li>
+        </ol>
         <p class="note">
             ほとんどのタグには安定した一意識別子（UID）がありますが、すべてではなく、読み取りのたびに
             ランダムな番号を生成するタグもあります。シリアル番号は通常、`:` で区切られた 4 または 7 個の数値で構成されます。
@@ -1928,8 +2087,8 @@
         <p>
             <dfn data-dfn-for="NDEFReader">onreadingerror</dfn> は読み取り中にエラーが発生したことを通知するために呼び出される {{EventHandler}} です。
         </p>
-        <section>
-            <h3>設定オブジェクトに関連付けられた NFC 状態</h3>
+        <section id="nfc-state-associated-with-the-settings-object">
+            <h3 id="x9-1-nfc-state-associated-with-the-settings-object">設定オブジェクトに関連付けられた NFC 状態</h3>
             <p>
                 NFC をサポートする <a>browsing context</a> の <a>active document</a> の
                 <a>relevant settings object</a> には、次の <a
@@ -1981,13 +2140,13 @@
                 <dfn>activated reader objects</dfn> は <a>[[\ActivatedReaderList]]</a> 内部スロットの値です。
             </p>
             <p>
-                <dfn>pending write tuple</dfn> は <a>[[\PendingWrite]]</a> 内部スロットの値です。
+                <dfn data-local-lt="保留中の書き込みタプル">pending write tuple</dfn> は <a>[[\PendingWrite]]</a> 内部スロットの値です。
             </p>
             <p>
-                <dfn>pending makeReadOnly tuple</dfn> は <a>[[\PendingMakeReadOnly]]</a> 内部スロットの値です。
+                <dfn data-local-lt="保留中のmakeReadOnlyタプル">pending makeReadOnly tuple</dfn> は <a>[[\PendingMakeReadOnly]]</a> 内部スロットの値です。
             </p>
             <p>
-                <dfn id="nfc-is-suspended">NFC is suspended</dfn> は <a>[[\Suspended]]</a> 内部スロットが true の場合です。
+                <dfn id="nfc-is-suspended" data-local-lt="NFCが一時停止されている">NFC is suspended</dfn> は <a>[[\Suspended]]</a> 内部スロットが true の場合です。
             </p>
             <p>
                 <dfn id="suspend-nfc">suspend NFC</dfn> するには、<a>[[\Suspended]]</a> 内部スロットを true に設定します。
@@ -2000,19 +2159,19 @@
             </p>
         </section>
 
-        <section>
-            <h3>NFC アダプタの扱い</h3>
+        <section id="handling-nfc-adapters">
+            <h3 id="x9-2-handling-nfc-adapters">NFC アダプタの扱い</h3>
             実装は本仕様で記述されるアルゴリズム手順に従って、複数の <a>NFC adapter</a> を使用してもよい（MAY）ものとします。
         </section>
 
-        <section>
-            <h3>権限の取得</h3>
+        <section id="obtaining-permission">
+            <h3 id="x9-3-obtaining-permission">権限の取得</h3>
             <p>
                 Web NFC API は [=default powerful feature=] であり、[=powerful feature/name=] は
                 "<code>nfc</code>" です。
             </p>
             <div>
-                <dfn>obtain permission</dfn> するには、次の手順を実行します:
+                <dfn data-local-lt="権限を取得する">obtain permission</dfn> するには、次の手順を実行します:
                 <ol class=algorithm>
                     <li>
                         |state:PermissionState|</var> を、" <code>nfc</code> " で
@@ -2039,8 +2198,8 @@
             </div>
         </section>
 
-        <section>
-            <h3>可視状態の変更の扱い</h3>
+        <section id="handling-visibility-change">
+            <h3 id="x9-4-handling-visibility-change">可視状態の変更の扱い</h3>
             <p>
                 本仕様における [=page visibility change steps=] は、文字列 |visibilityState| と
                 {{Document}} |document| が与えられた場合、次のとおりです:
@@ -2071,10 +2230,10 @@
             </p>
         </section>
 
-        <section>
-            <h3>保留中の書き込み操作の中止</h3>
+        <section id="aborting-pending-write-operation">
+            <h3 id="x9-5-aborting-pending-write-operation">保留中の書き込み操作の中止</h3>
             <div>
-                <dfn>abort a pending write operation</dfn> を試みるには、次の手順を実行します:
+                <dfn data-local-lt="保留中の書き込み操作を中止する">abort a pending write operation</dfn> を試みるには、次の手順を実行します:
                 <ol class=algorithm>
                     <li>
                         <a>保留中の書き込みタプル</a> |tuple| がない場合、これらの手順を中止する。
@@ -2094,10 +2253,10 @@
             </div>
         </section>
 
-        <section>
-            <h3>保留中の読み取り専用化操作の中止</h3>
+        <section id="aborting-pending-make-read-only-operation">
+            <h3 id="x9-6-aborting-pending-make-read-only-operation">保留中の読み取り専用化操作の中止</h3>
             <div>
-                <dfn>abort a pending make read-only operation</dfn> を試みるには、次の手順を実行します:
+                <dfn data-local-lt="保留中の読み取り専用化操作を中止する">abort a pending make read-only operation</dfn> を試みるには、次の手順を実行します:
                 <ol class=algorithm>
                     <li>
                         <a>保留中のmakeReadOnlyタプル</a> |tuple| がない場合、これらの手順を中止する。
@@ -2118,8 +2277,8 @@
             </div>
         </section>
 
-        <section>
-            <h3>NFC の解放</h3>
+        <section id="releasing-nfc">
+            <h3 id="x9-7-releasing-nfc">NFC の解放</h3>
             <p>
                 <a>environment settings object</a> 上で <dfn>release NFC</dfn> するには、次の手順を実行します:
             </p>
@@ -2146,8 +2305,8 @@
             </p>
         </section> <!-- release NFC -->
 
-        <section data-dfn-for="NDEFWriteOptions">
-            <h3><dfn>NDEFWriteOptions</dfn> 辞書</h3>
+        <section data-dfn-for="NDEFWriteOptions" id="the-ndefwriteoptions-dictionary">
+            <h3 id="x9-8-the-ndefwriteoptions-dictionary"><dfn>NDEFWriteOptions</dfn> 辞書</h3>
             <pre class="idl">
       dictionary NDEFWriteOptions {
         boolean overwrite = true;
@@ -2164,8 +2323,8 @@
             </p>
         </section>
 
-        <section data-dfn-for="NDEFMakeReadOnlyOptions">
-            <h3><dfn>NDEFMakeReadOnlyOptions</dfn> 辞書</h3>
+        <section data-dfn-for="NDEFMakeReadOnlyOptions" id="the-ndefmakereadonlyoptions-dictionary">
+            <h3 id="x9-9-the-ndefmakereadonlyoptions-dictionary"><dfn>NDEFMakeReadOnlyOptions</dfn> 辞書</h3>
             <pre class="idl">
       dictionary NDEFMakeReadOnlyOptions {
         AbortSignal? signal;
@@ -2176,8 +2335,8 @@
             </p>
         </section>
 
-        <section data-dfn-for="NDEFScanOptions">
-            <h3><dfn>NDEFScanOptions</dfn> 辞書</h3>
+        <section data-dfn-for="NDEFScanOptions" id="the-ndefscanoptions-dictionary">
+            <h3 id="x9-10-the-ndefscanoptions-dictionary"><dfn>NDEFScanOptions</dfn> 辞書</h3>
             <pre class="idl">
         dictionary NDEFScanOptions {
           AbortSignal signal;
@@ -2196,12 +2355,12 @@
                 任意の時点で、現在のメッセージが送信されるか書き込みが中止されるまで、
                 1 つの <a>origin</a> につき設定可能な <a>NDEF message</a> は最大 1 つです。
             </p>
-            <section>
-                <h3><strong>write()</strong> メソッド</h3>
+            <section id="the-write-method">
+                <h3 id="x9-11-1-the-write-method"><strong>write()</strong> メソッド</h3>
                 <div id="steps-write">
                     この
                     <dfn>NDEFReader.write</dfn>メソッドは、呼び出されたとき、次の
-                    <dfn>メッセージを書き込む</dfn>アルゴリズムを実行しなければならない:
+                    <dfn id="dfn-write-a-message" data-lt="write a message|メッセージを書き込む">メッセージを書き込む</dfn>アルゴリズムを実行しなければならない:
                     <ol class=algorithm>
                         <li>
                             |p:Promise| を新しい {{Promise}} オブジェクトとする。
@@ -2315,7 +2474,7 @@
                 </div>
 
                 <div id="steps-start-nfc-write">
-                    <dfn>start the NFC write</dfn> するには、次の手順を実行します:
+                    <dfn data-local-lt="NFC書き込みを開始する">start the NFC write</dfn> するには、次の手順を実行します:
                     <ol class=algorithm>
                         <li>
                             |p:Promise| を <a>pending write tuple</a> の promise とします。
@@ -2372,10 +2531,10 @@
             </section>
         </section> <!-- Writing content -->
 
-        <section>
-            <h3>NDEF メッセージの作成</h3>
+        <section id="creating-ndef-message">
+            <h3 id="x9-12-creating-ndef-message">NDEF メッセージの作成</h3>
             <div>
-                <dfn>NDEFメッセージを作成する</dfn>には |source:NDEFMessageSource|、
+                <dfn id="dfn-create-ndef-message" data-lt="create NDEF message|NDEFメッセージを作成する">NDEFメッセージを作成する</dfn>には |source:NDEFMessageSource|、
                 |context:string|、|recordsDepth:unsigned short|を指定して、
                 以下の手順を実行する:
                 <ol class=algorithm id="create-web-nfc-message" data-link-for="NDEFMessageSource">
@@ -2465,11 +2624,11 @@
                 </ol>
             </div>
 
-            <section>
-                <h3>作成済みレコードの検査</h3>
+            <section id="check-created-records">
+                <h3 id="x9-12-1-check-created-records">作成済みレコードの検査</h3>
                 <div>
                     |records: NDEFRecord sequence| および |context: string| を与えて
-                    <dfn>check created records</dfn> するには、次の手順を実行します:
+                    <dfn data-local-lt="作成されたレコードを確認する">check created records</dfn> するには、次の手順を実行します:
                     <ol class=algorithm>
                         <li>
                             |context| が `"smart-poster"` で、|records| がちょうど 1 つの
@@ -2497,10 +2656,10 @@
                 </div>
             </section>
 
-            <section>
-                <h3>NDEF レコードの作成</h3>
+            <section id="creating-ndef-record">
+                <h3 id="x9-12-2-creating-ndef-record">NDEF レコードの作成</h3>
                 <div>
-                    <dfn>NDEFレコードを作成する</dfn>には |record:NDEFRecordInit| を指定し、
+                    <dfn id="dfn-create-ndef-record" data-lt="create NDEF record|NDEFレコードを作成する" data-local-lt="NDEFレコードを作成する">NDEFレコードを作成する</dfn>には |record:NDEFRecordInit| を指定し、
                     |context:string| と |recordsDepth:unsigned short| を指定して、以下の手順を実行する:
                     <ol data-link-for="NDEFRecordInit">
                         <li>
@@ -2598,8 +2757,8 @@
                 </div>
             </section>
 
-            <section>
-                <h3>外部タイプの検証</h3>
+            <section id="validating-external-type">
+                <h3 id="x9-12-3-validating-external-type">外部タイプの検証</h3>
                 <div>
                     [[NFC-RTD]] は、外部タイプが発行組織の [=domain=] 名、コロン `U+003A` (`:`)、
                     そして 1 文字以上の型名を必ず含むことを規定しています。例として
@@ -2638,7 +2797,7 @@
                     </li>
                 </ol>
                 <p>
-                    |input:USVString| を与えて <dfn>validate external type</dfn> するには、次の手順を実行します:
+                    |input:USVString| を与えて <dfn data-local-lt="外部タイプを検証する">validate external type</dfn> するには、次の手順を実行します:
                 </p>
                 <ol class=algorithm id="validate-external-type">
                     <li>
@@ -2660,10 +2819,10 @@
                 </ol>
             </section>
 
-            <section>
-                <h3>ローカルタイプの検証</h3>
+            <section id="validating-local-type">
+                <h3 id="x9-12-4-validating-local-type">ローカルタイプの検証</h3>
                 <p>
-                    |input:USVString| を与えて <dfn>validate local type</dfn> するには、次の手順を実行します:
+                    |input:USVString| を与えて <dfn data-local-lt="ローカルタイプを検証する">validate local type</dfn> するには、次の手順を実行します:
                 </p>
                 <ol class=algorithm id="validate-local-type">
                     <li>
@@ -2685,10 +2844,10 @@
                 </ol>
             </section>
 
-            <section>
-                <h3>空レコードから NDEF へのマッピング</h3>
+            <section id="mapping-empty-record-to-ndef">
+                <h3 id="x9-12-5-mapping-empty-record-to-ndef">空レコードから NDEF へのマッピング</h3>
                 <div>
-                    |record:NDEFRecordInit|、|ndef| を与えて <dfn>map empty record to NDEF</dfn> するには、次の手順を実行します:
+                    |record:NDEFRecordInit|、|ndef| を与えて <dfn data-local-lt="空のレコードをNDEFにマッピングする">map empty record to NDEF</dfn> するには、次の手順を実行します:
                     <ol class=algorithm data-link-for="NDEFRecordInit">
                         <!--
           <li>
@@ -2721,10 +2880,10 @@
                 </div>
             </section>
 
-            <section>
-                <h3>文字列から NDEF へのマッピング</h3>
+            <section id="mapping-string-to-ndef">
+                <h3 id="x9-12-6-mapping-string-to-ndef">文字列から NDEF へのマッピング</h3>
                 <div>
-                    <dfn>テキストをNDEFにマッピングする</dfn>には |record:NDEFRecordInit| and |ndef| を指定して、
+                    <dfn id="dfn-map-text-to-ndef" data-lt="map text to NDEF|テキストをNDEFにマッピングする">テキストをNDEFにマッピングする</dfn>には |record:NDEFRecordInit| and |ndef| を指定して、
                     以下の手順を実行する:
                     <p class="note">
                         これは、クライアントが特にテキストを
@@ -2866,10 +3025,10 @@
                 </div>
             </section>
 
-            <section>
-                <h3>URL から NDEF へのマッピング</h3>
+            <section id="mapping-url-to-ndef">
+                <h3 id="x9-12-7-mapping-url-to-ndef">URL から NDEF へのマッピング</h3>
                 <div>
-                    |record:NDEFRecordInit| と |ndef| を与えて <dfn>map a URL to NDEF</dfn> するには、次の手順を実行します:
+                    |record:NDEFRecordInit| と |ndef| を与えて <dfn data-local-lt="URLをNDEFにマッピングする">map a URL to NDEF</dfn> するには、次の手順を実行します:
                     <ol class=algorithm data-link-for="NDEFRecordInit">
                         <li>
                             |record| の <a>mediaType</a> が undefined でない場合、{{TypeError}} を
@@ -2946,10 +3105,10 @@
                 </div>
             </section>
 
-            <section>
-                <h3>バイナリデータから NDEF へのマッピング</h3>
+            <section id="mapping-binary-data-to-ndef">
+                <h3 id="x9-12-8-mapping-binary-data-to-ndef">バイナリデータから NDEF へのマッピング</h3>
                 <div>
-                    |record:NDEFRecordInit| と |ndef| を与えて <dfn>map binary data to NDEF</dfn> するには、
+                    |record:NDEFRecordInit| と |ndef| を与えて <dfn data-local-lt="バイナリデータをNDEFにマッピングする">map binary data to NDEF</dfn> するには、
                     次の手順を実行します:
                     <ol class=algorithm data-link-for="NDEFRecord">
                         <li>
@@ -2999,11 +3158,11 @@
                 </div>
             </section>
 
-            <section>
-                <h3>外部データから NDEF へのマッピング</h3>
+            <section id="mapping-external-data-to-ndef">
+                <h3 id="x9-12-9-mapping-external-data-to-ndef">外部データから NDEF へのマッピング</h3>
                 <div>
                     |record:NDEFRecordInit|、|ndef|、|recordsDepth:unsigned short| を与えて
-                    <dfn>map external data to NDEF</dfn> するには、次の手順を実行します:
+                    <dfn data-local-lt="外部データをNDEFにマッピングする">map external data to NDEF</dfn> するには、次の手順を実行します:
                     <ol class=algorithm data-link-for="NDEFRecordInit">
                         <!--
           <li>
@@ -3091,11 +3250,11 @@
                 </div>
             </section>
 
-            <section>
-                <h3>ローカルタイプから NDEF へのマッピング</h3>
+            <section id="mapping-local-type-to-ndef">
+                <h3 id="x9-12-10-mapping-local-type-to-ndef">ローカルタイプから NDEF へのマッピング</h3>
                 <div>
                     |record:NDEFRecordInit|、|ndef|、|context:string|、|recordsDepth:unsigned short| を与えて
-                    <dfn>map local type to NDEF</dfn> するには、次の手順を実行します:
+                    <dfn data-local-lt="ローカルタイプをNDEFにマッピングする">map local type to NDEF</dfn> するには、次の手順を実行します:
                     <ol class=algorithm data-link-for="NDEFRecordInit">
                         <li>
                             |record| の <a>mediaType</a> が undefined でない場合、{{TypeError}} を
@@ -3110,7 +3269,7 @@
                         </li>
                         <li>
                             |localTypeName| を、|record| の <a>recordType</a> の最初の
-                            `U+003A` (`:`) の直後から末尾までとします。
+                            `U+003A` (`:`) の直後から |record| の <a>recordType</a> の末尾までとします。
                         </li>
                         <li>
                             |ndef| の <a>TYPE field</a> を |localTypeName| に設定し、
@@ -3169,11 +3328,11 @@
                 </div>
             </section>
 
-            <section>
-                <h3>スマートポスターから NDEF へのマッピング</h3>
+            <section id="mapping-smart-poster-to-ndef">
+                <h3 id="x9-12-11-mapping-smart-poster-to-ndef">スマートポスターから NDEF へのマッピング</h3>
                 <div>
                     |record:NDEFRecordInit|、|ndef|、|recordsDepth:unsigned short| を与えて
-                    <dfn>map smart poster to NDEF</dfn> するには、次の手順を実行します:
+                    <dfn data-local-lt="スマートポスターをNDEFにマッピングする">map smart poster to NDEF</dfn> するには、次の手順を実行します:
                     <ol class=algorithm data-link-for="NDEFRecordInit">
                         <li>
                             |record| の <a>mediaType</a> が undefined でない場合、{{TypeError}} を
@@ -3190,8 +3349,8 @@
                             |ndef| の <a>TYPE field</a> を "`Sp`"（`0x53` `0x70`）に設定します。
                         </li>
                         <li>
-                            |ndef| の <a>PAYLOAD field</a> を、|record| の <a>data</a>、`"smart-poster"`、
-                            |recordsDepth| を与えた <a>create NDEF message</a> を実行した結果に設定します。
+                            |ndef| の <a>PAYLOAD field</a> を、<a>create NDEF message</a> を実行した結果に設定します。
+                            このとき、|record| の <a>data</a>、`"smart-poster"`、|recordsDepth| を引数として渡します。
                         </li>
                         <li>
                             |ndef| の <a>PAYLOAD LENGTH field</a> を、|ndef| の <a>PAYLOAD field</a> の長さに設定します。
@@ -3203,11 +3362,11 @@
                 </div>
             </section>
 
-            <section>
-                <h3>absolute-URL から NDEF へのマッピング</h3>
+            <section id="mapping-absolute-url-to-ndef">
+                <h3 id="x9-12-12-mapping-absolute-url-to-ndef">absolute-URL から NDEF へのマッピング</h3>
                 <div>
                     |record:NDEFRecordInit|、|ndef|、|context:string| を与えて
-                    <dfn>map absolute-URL to NDEF</dfn> するには、次の手順を実行します:
+                    <dfn data-local-lt="絶対URLをNDEFにマッピングする">map absolute-URL to NDEF</dfn> するには、次の手順を実行します:
                     <ol class=algorithm data-link-for="NDEFRecord">
                         <li>
                             |context| が `"smart-poster"` の場合、{{TypeError}} を [= exception/throw =] します。
@@ -3258,12 +3417,12 @@
                 任意の時点で、<a>NFC tag</a> が恒久的に読み取り専用にされるか操作が中止されるまで、
                 1 つの <a>origin</a> につきリクエストは最大 1 件です。
             </p>
-            <section>
-                <h3><strong>makeReadOnly()</strong> メソッド</h3>
+            <section id="the-makereadonly-method">
+                <h3 id="x9-13-1-the-makereadonly-method"><strong>makeReadOnly()</strong> メソッド</h3>
                 <div id="steps-make-read-only">
                     この
                     <dfn>NDEFReader.makeReadOnly</dfn> メソッドは、呼び出されたとき、以下の
-                    <dfn>NFCタグを恒久的に読み取り専用にする</dfn> アルゴリズムを実行しなければならない:
+                    <dfn id="dfn-make-an-nfc-tag-permanently-read-only" data-lt="make an NFC tag permanently read-only|NFCタグを恒久的に読み取り専用にする">NFCタグを恒久的に読み取り専用にする</dfn> アルゴリズムを実行しなければならない:
                     <ol class=algorithm>
                         <li>
                             |p:Promise| を新しい {{Promise}} オブジェクトとする。
@@ -3360,7 +3519,7 @@
                 </div>
 
                 <div id="steps-start-nfc-make-read-only">
-                    <dfn>NFC読み取り専用化を開始する</dfn>には、以下の手順を実行する:
+                    <dfn id="dfn-start-the-nfc-make-read-only" data-lt="start the NFC make read-only|NFC読み取り専用化を開始する" data-local-lt="NFCを読み取り専用にする操作を開始する">NFC読み取り専用化を開始する</dfn>には、以下の手順を実行する:
                     <ol class=algorithm>
                         <li>
                             |p:Promise| を<a>保留中のmakeReadOnlyタプル</a>のプロミスとする。
@@ -3400,8 +3559,8 @@
             </section>
         </section> <!-- making-content-read-only content -->
 
-        <section>
-            <h3>コンテンツのリッスン</h3>
+        <section id="listening-for-content">
+            <h3 id="x9-14-listening-for-content">コンテンツのリッスン</h3>
             <p>
                 <a>NFC content</a> をリッスンするには、クライアントは <a>NDEFReader.scan()</a> を呼び出して
                 {{NDEFReader}} インスタンスをアクティブ化しなければなりません（MUST）。
@@ -3412,8 +3571,8 @@
                 <a>UA</a> は接続されたすべての NFC アダプタで <a>NDEF message</a> をリッスンしなければなりません（MUST）。
             </p>
 
-            <section>
-                <h3><strong>scan()</strong> メソッド</h3>
+            <section id="the-scan-method">
+                <h3 id="x9-14-1-the-scan-method"><strong>scan()</strong> メソッド</h3>
                 <p>
                     受信する <a>NFC content</a> は {{NDEFReader}} インスタンスで照合されます。
                 </p>
@@ -3492,8 +3651,8 @@
                 </div>
             </section>
 
-            <section>
-                <h3>NFC 読み取りアルゴリズム</h3>
+            <section id="the-nfc-reading-algorithm">
+                <h3 id="x9-14-2-the-nfc-reading-algorithm">NFC 読み取りアルゴリズム</h3>
                 <a>NDEF</a> コンテンツを受信するには、<dfn>NFC reading algorithm</dfn> を実行します:
                 <ol class=algorithm id="parse-ndef">
                     <li>
@@ -3558,8 +3717,8 @@
                 </ol>
             </section>
 
-            <section data-link-for="NDEFReadingEvent">
-                <h3>NFC コンテンツのディスパッチ</h3>
+            <section data-link-for="NDEFReadingEvent" id="dispatching-nfc-content">
+                <h3 id="x9-14-3-dispatching-nfc-content">NFC コンテンツのディスパッチ</h3>
                 <p>
                     型 <a>serialNumber</a> の |serialNumber:serialNumber| と、型 <a>NDEFMessage</a> の
                     |message:NDEFMessage| を与えて <dfn>dispatch NFC content</dfn> するには、次の手順を実行します:
@@ -3582,10 +3741,10 @@
         </section>
 
         <section id="steps-receiving">
-            <h3>コンテンツのパース</h3>
+            <h3 id="x9-15-parsing-content">コンテンツのパース</h3>
 
-            <section>
-                <h3>バイト列からのレコードのパース</h3>
+            <section id="parsing-records-from-bytes">
+                <h3 id="x9-15-1-parsing-records-from-bytes">バイト列からのレコードのパース</h3>
                 |bytes:byte sequence| および |context: string| を与えて
                 <dfn>parse records from bytes</dfn> するには、次の手順を実行します:
                 <ol class=algorithm>
@@ -3687,10 +3846,10 @@
                 </ol>
             </section>
 
-            <section>
-                <h3>パース済みレコードの検査</h3>
+            <section id="check-parsed-records">
+                <h3 id="x9-15-2-check-parsed-records">パース済みレコードの検査</h3>
                 |records: NDEFRecord sequence| および |context: string| を与えて
-                <dfn>check parsed records</dfn> するには、次の手順を実行します:
+                <dfn data-local-lt="解析済みレコードを確認する">check parsed records</dfn> するには、次の手順を実行します:
                 <ol class=algorithm>
                     <li>
                         |context| が `"smart-poster"` で、|records| がちょうど 1 つの <a>URI record</a> を含まない場合、
@@ -3722,10 +3881,10 @@
                 </ol>
             </section>
 
-            <section>
-                <h3>NDEF レコードのパース</h3>
+            <section id="parsing-ndef-records">
+                <h3 id="x9-15-3-parsing-ndef-records">NDEF レコードのパース</h3>
                 <div>
-                    <dfn>NDEFレコードを解析する</dfn>には、|ndef| と |context:string| を
+                    <dfn id="dfn-parse-an-ndef-record" data-lt="parse an NDEF record|NDEFレコードを解析する">NDEFレコードを解析する</dfn>には、|ndef| と |context:string| を
                     |record:NDEFRecord| に変換するため、以下の手順を実行する:
                     <ol class=algorithm data-link-for="NDEFRecord">
                         <li>
@@ -3846,10 +4005,10 @@
                 </div>
             </section>
 
-            <section>
-                <h3>NDEF well-known `T` レコードのパース</h3>
+            <section id="parsing-ndef-well-known-t-records">
+                <h3 id="x9-15-4-parsing-ndef-well-known-t-records">NDEF well-known `T` レコードのパース</h3>
                 <div>
-                    |ndefRecord| を与えて <dfn>parse an NDEF text record</dfn> を |record:NDEFRecord| に行うには、
+                    |ndefRecord| を与えて <dfn data-local-lt="NDEFテキストレコードを解析する">parse an NDEF text record</dfn> を |record:NDEFRecord| に行うには、
                     次の手順を実行します:
                     <ol class=algorithm data-link-for="NDEFRecord">
                         <li>
@@ -3927,10 +4086,10 @@
                 </aside>
             </section>
 
-            <section>
-                <h3>NDEF well-known `U` レコードのパース</h3>
+            <section id="parsing-ndef-well-known-u-records">
+                <h3 id="x9-15-5-parsing-ndef-well-known-u-records">NDEF well-known `U` レコードのパース</h3>
                 <div>
-                    |ndefRecord| を与えて <dfn>parse an NDEF URL record</dfn> を |record:NDEFRecord| に行うには、
+                    |ndefRecord| を与えて <dfn data-local-lt="NDEF URLレコードを解析する">parse an NDEF URL record</dfn> を |record:NDEFRecord| に行うには、
                     次の手順を実行します:
                     <ol class=algorithm data-link-for="NDEFRecord">
                         <li>
@@ -3973,10 +4132,10 @@
                 </div>
             </section>
 
-            <section>
-                <h3>NDEF well-known `Sp` レコードのパース</h3>
+            <section id="parsing-ndef-well-known-sp-records">
+                <h3 id="x9-15-6-parsing-ndef-well-known-sp-records">NDEF well-known `Sp` レコードのパース</h3>
                 <div>
-                    |ndefRecord| を与えて <dfn>parse an NDEF smart-poster record</dfn> を |record:NDEFRecord| に行うには、
+                    |ndefRecord| を与えて <dfn data-local-lt="NDEFスマートポスターレコードを解析する">parse an NDEF smart-poster record</dfn> を |record:NDEFRecord| に行うには、
                     次の手順を実行します:
                     <ol class=algorithm data-link-for="NDEFRecord">
                         <li>
@@ -4006,7 +4165,7 @@
                     </ol> <!-- parsing NDEF smart-poster record -->
                 </div>
                 <div>
-                    |ndefRecord| を与えて <dfn>parse a smart-poster size record</dfn> を |record:NDEFRecord| に行うには、
+                    |ndefRecord| を与えて <dfn data-local-lt="スマートポスターのサイズレコードを解析する">parse a smart-poster size record</dfn> を |record:NDEFRecord| に行うには、
                     次の手順を実行します:
                     <ol class=algorithm data-link-for="NDEFRecord">
                         <li>
@@ -4036,7 +4195,7 @@
                     </ol>
                 </div>
                 <div>
-                    |ndefRecord| を与えて <dfn>parse a smart-poster type record</dfn> を |record:NDEFRecord| に行うには、
+                    |ndefRecord| を与えて <dfn data-local-lt="スマートポスターのタイプレコードを解析する">parse a smart-poster type record</dfn> を |record:NDEFRecord| に行うには、
                     次の手順を実行します:
                     <ol class=algorithm data-link-for="NDEFRecord">
                         <li>
@@ -4062,7 +4221,7 @@
                     </ol>
                 </div>
                 <div>
-                    |ndefRecord| を与えて <dfn>parse a smart-poster action record</dfn> を
+                    |ndefRecord| を与えて <dfn data-local-lt="スマートポスターのアクションレコードを解析する">parse a smart-poster action record</dfn> を
                     |record:NDEFRecord| に行うには、次の手順を実行します:
                     <ol class=algorithm data-link-for="NDEFRecord">
                         <li>
@@ -4093,10 +4252,10 @@
                 </div>
             </section>
 
-            <section>
-                <h3>ローカルタイプレコードのパース</h3>
+            <section id="parsing-local-type-records">
+                <h3 id="x9-15-7-parsing-local-type-records">ローカルタイプレコードのパース</h3>
                 <div>
-                    |ndef| を与えて <dfn>parse a local type record</dfn> を |record:NDEFRecord| に行うには、
+                    |ndef| を与えて <dfn data-local-lt="ローカルタイプレコードを解析する">parse a local type record</dfn> を |record:NDEFRecord| に行うには、
                     次の手順を実行します:
                     <ol class=algorithm data-link-for="NDEFRecord">
                         <li>
@@ -4119,10 +4278,10 @@
                 </div>
             </section>
 
-            <section>
-                <h3>NDEF MIME タイプレコードのパース</h3>
+            <section id="parsing-ndef-mime-type-records">
+                <h3 id="x9-15-8-parsing-ndef-mime-type-records">NDEF MIME タイプレコードのパース</h3>
                 <div>
-                    |ndefRecord| を与えて <dfn>parse an NDEF MIME type record</dfn> を |record:NDEFRecord| に行うには、
+                    |ndefRecord| を与えて <dfn data-local-lt="NDEF MIMEタイプレコードを解析する">parse an NDEF MIME type record</dfn> を |record:NDEFRecord| に行うには、
                     次の手順を実行します:
                     <ol class=algorithm data-link-for="NDEFRecord">
                         <li>
@@ -4146,10 +4305,10 @@
                 </div>
             </section>
 
-            <section>
-                <h3>NDEF absolute-URL レコードのパース</h3>
+            <section id="parsing-ndef-absolute-url-records">
+                <h3 id="x9-15-9-parsing-ndef-absolute-url-records">NDEF absolute-URL レコードのパース</h3>
                 <div>
-                    |ndefRecord| を与えて <dfn>parse an NDEF absolute-URL record</dfn> を
+                    |ndefRecord| を与えて <dfn data-local-lt="NDEF絶対URLレコードを解析する">parse an NDEF absolute-URL record</dfn> を
                     |record:NDEFRecord| に行うには、次の手順を実行します:
                     <ol class=algorithm data-link-for="NDEFRecord">
                         <li>
@@ -4172,10 +4331,10 @@
                 </div>
             </section>
 
-            <section>
-                <h3>NDEF 外部タイプレコードのパース</h3>
+            <section id="parsing-ndef-external-type-records">
+                <h3 id="x9-15-10-parsing-ndef-external-type-records">NDEF 外部タイプレコードのパース</h3>
                 <div>
-                    |ndefRecord| を与えて <dfn>parse an NDEF external type record</dfn> を
+                    |ndefRecord| を与えて <dfn data-local-lt="NDEF外部タイプレコードを解析する">parse an NDEF external type record</dfn> を
                     |record:NDEFRecord| に行うには、次の手順を実行します:
                     <ol class=algorithm data-link-for="NDEFRecord">
                         <li>
@@ -4217,10 +4376,10 @@
                 </div>
             </section>
 
-            <section>
-                <h3>NDEF 不明タイプレコードのパース</h3>
+            <section id="parsing-ndef-unknown-type-records">
+                <h3 id="x9-15-11-parsing-ndef-unknown-type-records">NDEF 不明タイプレコードのパース</h3>
                 <div>
-                    |ndefRecord| を与えて <dfn>parse an NDEF unknown record</dfn> を |record:NDEFRecord| に行うには、
+                    |ndefRecord| を与えて <dfn data-local-lt="NDEF不明レコードを解析する">parse an NDEF unknown record</dfn> を |record:NDEFRecord| に行うには、
                     次の手順を実行します:
                     <ol class=algorithm data-link-for="NDEFRecord">
                         <li>
@@ -4246,7 +4405,7 @@
     </section>
 
     <!-- - - - - - - - - - - - - - - The Blocklist - - - - - - - - - - - - - - - -->
-    <section>
+    <section id="the-blocklist">
         <h2 id="blocklist">ブロックリスト</h2>
         <p>
             本仕様は、ウェブサイトがアクセスできる NFC デバイスの集合を制限するためにブロックリストファイルに依存します。
@@ -4301,10 +4460,10 @@
     </section>
 
     <!-- - - - - - - - - - - - - Security and Privacy - - - - - - - - - - - - - -->
-    <section>
+    <section id="security-and-privacy">
         <h2 id="security">セキュリティとプライバシー</h2>
-        <section>
-            <h3>信頼の連鎖</h3>
+        <section id="chain-of-trust">
+            <h3 id="x11-1-chain-of-trust">信頼の連鎖</h3>
             <p>
                 実装は、ユーザーが Web NFC API の一部であるメソッドを許可したときに、副作用なくそのアクションのみが実行されることを保証する必要があります。
             </p>
@@ -4329,8 +4488,8 @@
                 一般的な MIME タイプに関するセキュリティ上の考慮事項は [[RFC2048]] および [[RFC2046]] で議論されています。
             </p>
         </section>
-        <section>
-            <h3>プライバシーへの影響と実装上の考慮事項</h3>
+        <section id="privacy-implications-and-implementation-considerations">
+            <h3 id="x11-2-privacy-implications-and-implementation-considerations">プライバシーへの影響と実装上の考慮事項</h3>
             <p>
                 NFC タグは、バーコードや QR コードと同様に、人間が読めない方法でデータを交換する別の手段であり、それらを共有することは、
                 予期しないプライバシーおよびセキュリティ上の影響をもたらす可能性があります。ウェブサイトが QR コードを読み取るには、
@@ -4357,14 +4516,14 @@
             <p>
                 そのための方法は多数あります。例えば音を鳴らす、スキャン中に永続的な UI を表示する（任意の時点でキャンセルできるモーダルダイアログなど）。
             </p>
-            <img class="illustration" src="https://w3c.github.io/web-nfc/images/scan.jpg">
+            <img class="illustration" src="https://w3c-cg.github.io/web-nfc/images/scan.jpg">
             <p>
                 実装は、アップロードしようとしているデータを表示し、ユーザーが承認するまで共有を延期し、どのレコードを共有するかをユーザーが選択できる
                 UI を表示することもできます。
             </p>
-            <img class="illustration" src="https://w3c.github.io/web-nfc/images/approve.jpg">
-            <section>
-                <h4>スキャン中の読み取りと書き込み</h4>
+            <img class="illustration" src="https://w3c-cg.github.io/web-nfc/images/approve.jpg">
+            <section id="reading-and-writing-during-a-scan">
+                <h4 id="x11-2-1-reading-and-writing-during-a-scan">スキャン中の読み取りと書き込み</h4>
                 <p>
                     ユーザーがタグをスキャンすると、その時点でウェブアプリケーションはタグ上のデータを読み取るアクセス権を持ち、
                     読み取り専用でない場合はタグにデータを書き込むこともできます。私的利用向けの市販ステッカー（例: メイカーコミュニティ）では
@@ -4398,8 +4557,8 @@
                     個人を特定できる可能性はより低くなります。
                 </p>
             </section>
-            <section>
-                <h4>スキャン中の読み取りと書き込み</h4>
+            <section id="reading-and-writing-during-a-scan-0">
+                <h4 id="x11-2-2-reading-and-writing-during-a-scan">スキャン中の読み取りと書き込み</h4>
                 <p>
                     タグのスキャンは、ウェブサイトがタグを識別する方法を知っており、かつ現実世界でのタグの位置を知っている場合（例えば博物館内に
                     設置されているなど）、ユーザーの位置を明らかにすることがあります。また、FeliCa NFC タグは主に日本で使用されている等の理由から、
@@ -4410,8 +4569,8 @@
                     現実世界に持ち込むものではありません。適切な UX によって、スキャンがアクティブであることが明確になるべきです。
                 </p>
             </section>
-            <section>
-                <h4>既存データの上書き</h4>
+            <section id="overwriting-existing-data">
+                <h4 id="x11-2-3-overwriting-existing-data">既存データの上書き</h4>
                 <p>
                     NFC タグに書き込むとタグを壊してしまう、いわゆる「文鎮化（brick）」してしまうのではないかという懸念もあります。
                     NFC タグは複数のユーザーアプリケーションによって読み取られるように設計されており、NDEF タグは簡単に恒久的な読み取り専用にできるように
@@ -4425,18 +4584,18 @@
             </section>
         </section>
 
-        <section>
-            <h3>NFC 利用時にユーザーが認識すべき事項</h3>
+        <section id="things-that-users-should-be-made-aware-of-when-using-nfc">
+            <h3 id="x11-3-things-that-users-should-be-made-aware-of-when-using-nfc">NFC 利用時にユーザーが認識すべき事項</h3>
             <p>
                 本節では、NFC の使用時にユーザーが認識すべき事項のいくつかを詳述します。実装は、関連する NFC アクションが実行される前または実行時に、
                 これらの事実をユーザーに教育するのを助けることが推奨されます。
             </p>
-            <h4>読み取られたデータはサイトと共有される</h4>
+            <h4 id="x11-3-1-data-that-is-read-is-shared-with-site">読み取られたデータはサイトと共有される</h4>
             <p>
                 サイトが NFC コンテンツを読み取るアクセス権を持っている場合、スキャンされたタグのデータは、ファイルや画像をアップロードする場合と
                 同様にサイトと共有されます。どのサイトでも同じですが、そのデータを適切かつ意図した方法で扱うかどうかはユーザーの信頼に委ねられます。
             </p>
-            <h4>読み取り専用でないタグのデータはサイトによって変更・上書きされ得る</h4>
+            <h4 id="x11-3-2-a-site-may-modify-and-overwrite-data-of-tags-that-are-not-made-read-only">読み取り専用でないタグのデータはサイトによって変更・上書きされ得る</h4>
             <p>
                 店舗内のタグなど、展開された NFC ソリューションは、誤って、または悪意ある行為の一環として変更されないよう、常に読み取り専用に
                 すべきです。
@@ -4445,7 +4604,7 @@
                 私用のタグやステッカーは工場出荷時にロック解除（書き込み可能）されていることが多く、そのようなタグはスキャンによって上書き／変更される
                 可能性があることをユーザーは認識すべきです。
             </p>
-            <h4>固定（例: 設置）タグの読み取りは読み取り位置を露出し得る</h4>
+            <h4 id="x11-3-3-reading-a-fixed-e-g-mounted-tag-may-expose-reading-location">固定（例: 設置）タグの読み取りは読み取り位置を露出し得る</h4>
             <p>
                 固定タグは、そのデータ内に ID や位置をエンコードしている場合があり、そのため、タグの物理的な位置を把握しているサイトにその情報が
                 露出し、読み取りが行われた位置を推定できることがあります。これがサービスへのログインと組み合わさると、あなたの位置情報をサイトと
@@ -4456,7 +4615,7 @@
                 タグ上の任意の NDEF データは、適切なアクセスを持つ任意のアプリやウェブサイトによって読み取られます。
                 その意図がない場合は、想定された読者のみが読み取れるように、データを安全な方法で暗号化すべきです。
             </p>
-            <h4>同時に複数のタグが読み取りフィールド内に存在し得る</h4>
+            <h4 id="x11-3-4-multiple-tags-may-be-within-the-reading-field-at-the-same-time">同時に複数のタグが読み取りフィールド内に存在し得る</h4>
             <p>
                 NFC は一度に 1 つのタグしか読み取れませんが、複数のタグを検出でき、そのうち 1 つを通信対象のタグとして選択できます。
             </p>
@@ -4486,8 +4645,8 @@
             </p>
         </section>
 
-        <section class="informative">
-            <h2>資産</h2>
+        <section class="informative" id="assets">
+            <h2 id="x11-4-assets">資産</h2>
             <div>
                 保護すべき資産には以下が含まれます:
                 <ul>
@@ -4519,8 +4678,8 @@
             </div>
         </section>
 
-        <section class="informative">
-            <h2>攻撃者モデル</h2>
+        <section class="informative" id="attacker-model">
+            <h2 id="x11-5-attacker-model">攻撃者モデル</h2>
             <p>
                 次の攻撃者パターンが考慮されています:
             <ul>
@@ -4545,8 +4704,8 @@
             </p>
         </section>
 
-        <section class="informative">
-            <h3>脅威</h3>
+        <section class="informative" id="threats">
+            <h3 id="x11-6-threats">脅威</h3>
             <p>
                 NFC セキュリティの概要は <a
                     href="https://resources.infosecinstitute.com/near-field-communication-nfc-technology-vulnerabilities-and-principal-attack-schema/">こちら</a>
@@ -4554,8 +4713,8 @@
                 Web NFC に対する潜在的な脅威は以下のとおりです。
             </p>
 
-            <section>
-                <h4>フィンガープリンティングとデータ収集</h4>
+            <section id="fingerprinting-and-data-collection">
+                <h4 id="x11-6-1-fingerprinting-and-data-collection">フィンガープリンティングとデータ収集</h4>
                 <dl>
                     <dt><strong>脅威の説明</strong></dt>
                     <dd>
@@ -4583,8 +4742,8 @@
                 </dl>
             </section>
 
-            <section>
-                <h4>NFC タグの改ざん</h4>
+            <section id="nfc-tag-modification">
+                <h4 id="x11-6-2-nfc-tag-modification">NFC タグの改ざん</h4>
                 <dl>
                     <dt><strong>脅威の説明</strong></dt>
                     <dd>
@@ -4609,8 +4768,8 @@
                 </dl>
             </section>
 
-            <section>
-                <h4>転送中の NDEF レコード改ざん</h4>
+            <section id="ndef-record-modification-in-transit">
+                <h4 id="x11-6-3-ndef-record-modification-in-transit">転送中の NDEF レコード改ざん</h4>
                 <dl>
                     <dt><strong>脅威の説明</strong></dt>
                     <dd>
@@ -4635,8 +4794,8 @@
                 </dl>
             </section>
 
-            <section>
-                <h4>NDEF レコードのペイロード漏えい</h4>
+            <section id="ndef-record-payload-disclosure">
+                <h4 id="x11-6-4-ndef-record-payload-disclosure">NDEF レコードのペイロード漏えい</h4>
                 <dl>
                     <dt><strong>脅威の説明</strong></dt>
                     <dd>
@@ -4659,8 +4818,8 @@
                 </dl>
             </section>
 
-            <section>
-                <h4>悪意のある NFC タグによる能動的攻撃</h4>
+            <section id="active-attack-via-malicious-nfc-tag">
+                <h4 id="x11-6-5-active-attack-via-malicious-nfc-tag">悪意のある NFC タグによる能動的攻撃</h4>
                 <dl>
                     <dt><strong>脅威の説明</strong></dt>
                     <dd>
@@ -4690,9 +4849,9 @@
             </section>
         </section>
 
-        <section class="informative">
-            <h2>実装のためのセキュリティメカニズム</h2>
-            <section>
+        <section class="informative" id="security-mechanisms-for-implementations">
+            <h2 id="x11-7-security-mechanisms-for-implementations">実装のためのセキュリティメカニズム</h2>
+            <section id="obtaining-permission-0">
                 <h3><dfn>Obtaining permission</dfn></h3>
                 <p>
                     実装は、例えばユーザーによる明示的な許可など、<a>obtain permission</a> するためのメカニズムを使用すべきです（SHOULD）。
@@ -4710,18 +4869,18 @@
                 </p>
             </section>
         </section>
-        <section class="informative">
-            <h2>アプリケーションのためのセキュリティメカニズム</h2>
-            <section>
-                <h3><a>NFC content</a> の暗号化</h3>
+        <section class="informative" id="security-mechanisms-for-applications">
+            <h2 id="x11-8-security-mechanisms-for-applications">アプリケーションのためのセキュリティメカニズム</h2>
+            <section id="encrypting-nfc-content">
+                <h3 id="x11-8-1-encrypting-nfc-content"><a>NFC content</a> の暗号化</h3>
                 <p>
                     NFC 経由で交換されるデータの機密性を信頼するために、アプリケーションは PKI（公開鍵基盤）に基づく鍵管理とともに
                     暗号化された <a>NFC content</a> を使用しても構いません。鍵管理は Web NFC の範囲外です。
                 </p>
             </section>
 
-            <section>
-                <h3>NDEF レコードへの署名</h3>
+            <section id="signing-ndef-records">
+                <h3 id="x11-8-2-signing-ndef-records">NDEF レコードへの署名</h3>
                 <p>
                     NFC 経由で交換されるデータの完全性を信頼するために、ユーザーエージェントは鍵管理に PKI を用いた
                     <a>NDEF signature</a> を使用しても構いません（MAY）。
@@ -4739,30 +4898,30 @@
                 <p>
                     <a
                         href="https://www.researchgate.net/publication/224227216_Security_Vulnerabilities_of_the_NDEF_Signature_Record_Type">
-                        既知の脆弱性</a> を緩和するため、アプリケーションは常に 1 つの <a>NDEF signature</a> で
-                    <a>NDEF message</a> 全体に署名し、署名の作成と検証のために適切なツールチェーンとセキュリティポリシーを
+                        既知の脆弱性</a>（<a>NDEF signature</a> に関するもの）を緩和するため、アプリケーションは常に
+                    <a>NDEF message</a> 全体を対象に 1 つの <a>NDEF signature</a> で署名し、署名の作成と検証のために適切なツールチェーンとセキュリティポリシーを
                     使用することが推奨されます。
                 </p>
             </section>
 
         </section>
 
-        <section>
-            <h3>セキュリティポリシー</h3>
+        <section id="security-policies">
+            <h3 id="x11-9-security-policies">セキュリティポリシー</h3>
             <p>
                 本節は実装に関する規範的なセキュリティポリシーを列挙します。
             </p>
 
-            <section>
-                <h4>セキュアコンテキスト</h4>
+            <section id="secure-context">
+                <h4 id="x11-9-1-secure-context">セキュアコンテキスト</h4>
                 <p>
                     <a>secure contexts</a> のみが <a>NFC content</a> にアクセスすることを許可されます。
                     ブラウザは開発目的に限りこの規則を無視しても構いません（MAY）。
                 </p>
             </section>
 
-            <section>
-                <h4>可視のドキュメント</h4>
+            <section id="visible-document">
+                <h4 id="x11-9-2-visible-document">可視のドキュメント</h4>
                 <p>
                     Web NFC の機能は、<a>top-level browsing context</a> の {{Document}} のうち、
                     その {{Document/visibilityState}} が `"visible"` の場合に限り許可されます。
@@ -4774,8 +4933,8 @@
                 </p>
             </section>
 
-            <section>
-                <h4>許可の制御</h4>
+            <section id="permissions-controls">
+                <h4 id="x11-9-3-permissions-controls">許可の制御</h4>
                 <p>
                     <a>NFC tag</a> を恒久的に読み取り専用にするには、<a>obtain permission</a> を
                     必ず行わなければならず（MUST）、そうでなければ失敗します。
@@ -4793,24 +4952,24 @@
                 </p>
             </section>
 
-            <section>
-                <h4>ブロックリスト</h4>
+            <section id="blocklist-0">
+                <h4 id="x11-9-4-blocklist">ブロックリスト</h4>
                 <p>
                     Web NFC には、ウェブサイトがそれらを悪用するのを防ぐための脆弱な NFC デバイスの
                     <a>blocklist</a> が含まれます。
                 </p>
             </section>
 
-            <section>
-                <h4>物理的な位置漏えいのリスクの警告</h4>
+            <section id="warn-about-risk-of-physical-location-leak">
+                <h4 id="x11-9-5-warn-about-risk-of-physical-location-leak">物理的な位置漏えいのリスクの警告</h4>
                 <p>
                     <a>NFC content</a> のリッスンおよび書き込み時に、与えられた <a>origin</a> が物理的位置を推測できる可能性について、
                     UA はユーザーに警告しても構いません（MAY）。
                 </p>
             </section>
 
-            <section>
-                <h4>自動処理の制限</h4>
+            <section id="restrict-automatic-handling">
+                <h4 id="x11-9-6-restrict-automatic-handling">自動処理の制限</h4>
                 <p>
                     <a>NFC content</a> 上のペイロードデータが信頼できない場合、ユーザーが承認しない限り、
                     UA はそのコンテンツの自動処理（<a>NFC tag</a> 内の URL を用いたウェブページのオープン、アプリのインストール、
@@ -4818,8 +4977,8 @@
                 </p>
             </section>
 
-            <section>
-                <h4> <a>NFC content</a> の署名</h4>
+            <section id="signing-nfc-content">
+                <h4 id="x11-9-7-signing-nfc-content"> <a>NFC content</a> の署名</h4>
                 <div>
                     次のポリシーは、アプリケーションによる実装が推奨されます。
                     <ul>
@@ -4859,8 +5018,8 @@
     </section>
 
     <!-- - - - - - - - - - - - - - - Acknowledgments - - - - - - - - - - - - - -->
-    <section>
-        <h2>謝辞</h2>
+    <section id="acknowledgments">
+        <h2 id="b-acknowledgments">謝辞</h2>
         <p>
             編集者は、本ドキュメントへの貢献に対し、Jeffrey Yasskin、Anne van Kesteren、
             Anssi Kostiainen、Domenic Denicola、Daniel Ehrenberg、Jonas Sicking、
