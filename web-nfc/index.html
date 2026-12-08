@@ -2077,15 +2077,17 @@
                 <dfn>abort a pending write operation</dfn> を試みるには、次の手順を実行します:
                 <ol class=algorithm>
                     <li>
-                        <a>pending write tuple</a> |tuple| が存在しない場合、これらの手順を中止します。
+                        <a>保留中の書き込みタプル</a> |tuple| がない場合、これらの手順を中止する。
                     </li>
                     <li>
-                        |tuple| の writer がすでに進行中の NFC データ転送を開始している場合、これらの手順を中止します。
+                        |tuple| の書き手がすでに進行中のNFCデータ転送を開始している場合、
+                        これらの手順を中止する。
                     </li>
                     <li>
-                        |tuple| の promise を {{"AbortError"}} で reject し、これらの手順を中止します。
+                        |tuple| のプロミスを {{"AbortError"}} で拒否し、これらの手順を中止する。
                         <p class=note>
-                            promise を reject すると <a>pending write tuple</a> はクリアされます。
+                            プロミスを拒否すると、そのプロミスをまだ保持している場合は
+                            <a>保留中の書き込みタプル</a>がクリアされる。
                         </p>
                     </li>
                 </ol>
@@ -2098,15 +2100,18 @@
                 <dfn>abort a pending make read-only operation</dfn> を試みるには、次の手順を実行します:
                 <ol class=algorithm>
                     <li>
-                        <a>pending makeReadOnly tuple</a> |tuple| が存在しない場合、これらの手順を中止します。
+                        <a>保留中のmakeReadOnlyタプル</a> |tuple| がない場合、これらの手順を中止する。
                     </li>
                     <li>
-                        |tuple| の writer がすでに NFC タグを恒久的な読み取り専用にしている場合、これらの手順を中止します。
+                        |tuple| の書き手がすでにNFCタグを恒久的に読み取り専用にしている場合、
+                        これらの手順を中止する。
                     </li>
                     <li>
-                        |tuple| の promise を {{"AbortError"}} で reject し、これらの手順を中止します。
+                        |tuple| のプロミスを {{"AbortError"}} で拒否し、
+                        これらの手順を中止する。
                         <p class=note>
-                            promise を reject すると <a>pending makeReadOnly tuple</a> はクリアされます。
+                            プロミスを拒否すると、<a>保留中のmakeReadOnlyタプル</a>はクリアされる
+                            そのタプルがそのプロミスをまだ保持している場合。
                         </p>
                     </li>
                 </ol>
@@ -2194,101 +2199,113 @@
             <section>
                 <h3><strong>write()</strong> メソッド</h3>
                 <div id="steps-write">
-                    <dfn>NDEFReader.write</dfn> メソッドは、呼び出されたとき、<dfn>write a message</dfn> アルゴリズムを実行しなければなりません:
+                    この
+                    <dfn>NDEFReader.write</dfn>メソッドは、呼び出されたとき、次の
+                    <dfn>メッセージを書き込む</dfn>アルゴリズムを実行しなければならない:
                     <ol class=algorithm>
                         <li>
-                            |p:Promise| を新しい {{Promise}} オブジェクトとします。
+                            |p:Promise| を新しい {{Promise}} オブジェクトとする。
                         </li>
                         <li>
-                            現在アクティブな <a>top-level browsing context</a> で実行していない場合、|p| を
-                            {{"InvalidStateError"}} で reject して |p| を返します。
+                            現在アクティブな<a>トップレベルの
+                                閲覧コンテキスト</a>内で現在実行中でない場合、|p| を
+                            {{"InvalidStateError"}} で拒否し、|p| を返す。
                         </li>
                         <li>
-                            |message:NDEFMessageSource| を第 1 引数とします。
+                            |message:NDEFMessageSource| を第1引数とする。
                         </li>
                         <li>
-                            |options:NDEFWriteOptions| を第 2 引数とします。
+                            |options:NDEFWriteOptions| を第2引数とする。
                         </li>
                         <li>
-                            |signal:AbortSignal| を、存在すれば |options| の同名の辞書メンバー、そうでなければ null とします。
+                            |signal:AbortSignal| を、存在する場合は同名の|options|の辞書メンバー、
+                            それ以外の場合は null とする。
                         </li>
                         <li>
-                            |signal| が [= AbortSignal/aborted =] の場合、|signal| の [=AbortSignal/abort reason=] で |p| を
-                            reject し、|p| を返します。
+                            |signal| が [= AbortSignal/aborted =] の場合、|p| を
+                            |signal| の [=AbortSignal/abort reason=] で拒否し、|p| を返す。
                         </li>
                         <li>
-                            |signal| が null でない場合、|signal| に
-                            <a data-cite="dom#abortsignal-abort-algorithms">
-                                次の中止手順</a>を追加します:
+                            |signal| が null でない場合、
+                            以下の中止手順を<a data-cite="dom#abortsignal-abort-algorithms">
+                                追加する</a>:
                             <ol>
                                 <li>
-                                    <a>environment settings object</a> 上で
-                                    <a>abort a pending write operation</a> を実行します。
+                                    <a>環境設定オブジェクト</a>に対して
+                                    <a>保留中の書き込み操作を中止する</a>を実行する。
                                 </li>
                             </ol>
                         </li>
                         <li>
-                            [=promise/React=] を行う対象は |p|:
+                            |p| に対して [=promise/React=] する:
                             <ol>
                                 <li>
-                                    |p| が settle（fulfill または reject）された場合、存在すれば
-                                    <a>pending write tuple</a> をクリアします。
+                                    |p| が決着しており（履行または拒否されており）、|p| をプロミスとする
+                                    <a>保留中の書き込みタプル</a>がある場合、
+                                    <a>保留中の書き込みタプル</a>をクリアする。
                                 </li>
                             </ol>
                         </li>
                         <li>
-                            |p| を返し、次の手順を<a>in parallel</a> に実行します:
+                            |p| を返し、以下の手順を<a>並行して</a>実行する:
                             <ol>
                                 <li>
-                                    <a>obtain permission</a> が false を返す場合、|p| を {{"NotAllowedError"}} で
-                                    reject し、これらの手順を中止します。
+                                    <a>権限を取得する</a>手順が false を返す場合、
+                                    |p| を {{"NotAllowedError"}} で拒否し、
+                                    これらの手順を中止する。
                                 </li>
                                 <li>
-                                    基盤となる <a>NFC Adapter</a> が存在しない、または接続を確立できない場合、
-                                    |p| を {{"NotSupportedError"}} で reject し、これらの手順を中止します。
+                                    基盤となる<a>NFCアダプター</a>がない場合、または接続を
+                                    確立できない場合、|p| を
+                                    {{"NotSupportedError"}} で拒否し、これらの手順を中止する。
                                 </li>
                                 <li>
-                                    UA が基盤の <a>NFC Adapter</a> にアクセスすることを許可されていない場合（例: ユーザー設定）、
-                                    |p| を {{"NotReadableError"}} で reject し、これらの手順を中止します。
+                                    UA が基盤となる<a>NFCアダプター</a>へのアクセスを
+                                    許可されていない場合（例: ユーザー設定による）、|p| を
+                                    {{"NotReadableError"}} で拒否し、これらの手順を中止する。
                                 </li>
                                 <li>
-                                    基盤の <a>NFC Adapter</a> がデータのプッシュをサポートしていない場合、
-                                    |p| を {{"NotSupportedError"}} で reject し、これらの手順を中止します。
+                                    基盤となる<a>NFCアダプター</a>がデータのプッシュに対応していない場合、
+                                    |p| を {{"NotSupportedError"}}
+                                    で拒否し、これらの手順を中止する。
                                 </li>
                                 <li>
-                                    実装は |p| を {{"NotSupportedError"}} で reject してもよく、
-                                    これらの手順を中止してもかまいません（MAY）。
+                                    実装は |p| を
+                                    {{"NotSupportedError"}} で拒否し、これらの手順を中止してもよい。
                                     <p class="note">
-                                        UA はこの地点でメッセージ書き込みを中止することがあります。
-                                        終了の理由は実装詳細です。例えば、要求された操作をサポートできない場合があります。
+                                        UA はこの時点でメッセージの書き込みを中止してもよい。終了の理由は
+                                        実装の詳細である。例えば、実装が要求された
+                                        操作に対応できない場合がある。
                                     </p>
                                 </li>
                                 <li>
-                                    |message|、`""`、`0` を与えて <a>create NDEF message</a> を呼び出した結果として、
-                                    UA により作成される <a>NDEF message</a> の表記を |output| とします。
-                                    これが例外を投げた場合、その例外で |p| を reject し、これらの手順を中止します。
+                                    UA が作成する<a>NDEFメッセージ</a>の表記を |output| とする。
+                                    これは、|message|、`""`、および `0` を指定して
+                                    <a>NDEFメッセージを作成する</a>を呼び出した結果である。
+                                    これが例外を投げる場合、その例外で |p| を拒否し、
+                                    これらの手順を中止する。
                                 </li>
                                 <li>
-                                    <a>abort a pending write operation</a> を試みます。
+                                    <a>保留中の書き込み操作を中止する</a>ことを試みる。
                                     <p class="note">
-                                        書き込みは、それまでに構成された書き込み操作をすべて置き換えます。
+                                        書き込みを行うと、以前に設定されたすべての書き込み操作が置き換えられる。
                                     </p>
                                 </li>
                                 <li>
-                                    `this`.<a>[[\WriteOptions]]</a> を |options| に設定します。
+                                    `this`.<a>[[\WriteOptions]]</a> を |options| に設定する。
                                 </li>
                                 <li>
-                                    `this`.<a>[[\WriteMessage]]</a> を |output| に設定します。
+                                    `this`.<a>[[\WriteMessage]]</a> を |output| に設定する。
                                 </li>
                                 <li>
-                                    <a>pending write tuple</a> を (`this`, |p|) に設定します。
+                                    <a>保留中の書き込みタプル</a>を (|p|, `this`) に設定する。
                                 </li>
                                 <li>
-                                    <a>NFC tag</a> |device| が通信範囲に入ったときはいつでも、
-                                    <a>start the NFC write</a> の手順を実行します。
+                                    <a>NFCタグ</a> |device| が通信範囲内に入るたびに、
+                                    <a>NFC書き込みを開始する</a>手順を実行する。
                                     <p class="note">
-                                        <a>NFC is suspended</a> の場合、ユーザーによって promise が中止されるか、
-                                        <a>NFC tag</a> が通信範囲に入るまで待機を続けます。
+                                        <a>NFCが一時停止されている</a>場合、ユーザーがプロミスを
+                                        中止するか、<a>NFCタグ</a>が通信範囲内に入るまで待機を続ける。
                                     </p>
                                 </li>
                             </ol>
@@ -2358,89 +2375,92 @@
         <section>
             <h3>NDEF メッセージの作成</h3>
             <div>
-                |source:NDEFMessageSource|、|context:string|、|recordsDepth:unsigned short| を与えて
-                <dfn>create NDEF message</dfn> するには、次の手順を実行します:
+                <dfn>NDEFメッセージを作成する</dfn>には |source:NDEFMessageSource|、
+                |context:string|、|recordsDepth:unsigned short|を指定して、
+                以下の手順を実行する:
                 <ol class=algorithm id="create-web-nfc-message" data-link-for="NDEFMessageSource">
-                    <li>|source:NDEFMessageSource| の型で分岐します:
+                    <li>
+                        |source:NDEFMessageSource| の型に応じて分岐する:
                         <dl>
                             <dt>{{DOMString}}</dt>
-                            <ul>
-                                <li>
-                                    |textRecord| を、|recordType| を "`text`"、|data| を |source| に設定して初期化した
-                                    <a>NDEFRecord</a> とします。
-                                </li>
-                                <li>
-                                    |records| を « |textRecord| » のリストとします。
-                                </li>
-                                <li>
-                                    |source| の records を |records| に設定します。
-                                </li>
-                            </ul>
+                            <dd>
+                                <ol>
+                                    <li>
+                                        |textRecord| を<a>NDEFRecord</a>として初期化し、その
+                                        |recordType| を "`text`" に設定し、|data| を |source| に設定する。
+                                    </li>
+                                    <li>
+                                        |records| を « |textRecord| » というリストとする。
+                                    </li>
+                                    <li>
+                                        |source| の records を |records| に設定する。
+                                    </li>
+                                </ol>
+                            </dd>
                             <dt>{{BufferSource}}</dt>
-                            <ul>
-                                <li>
-                                    |mimeRecord| を、|recordType| を "`mime`"、|data| を |source|、
-                                    |mediaType| を "`application/octet-stream`" に設定して初期化した
-                                    <a>NDEFRecord</a> とします。
-                                </li>
-                                <li>
-                                    |records| を « |mimeRecord| » のリストとします。
-                                </li>
-                                <li>
-                                    |source| の records を |records| に設定します。
-                                </li>
-                            </ul>
+                            <dd>
+                                <ol>
+                                    <li>
+                                        |mimeRecord| を<a>NDEFRecord</a>として初期化し、その
+                                        |recordType| を "`mime`" に、|data| を |source| に設定し、
+                                        |mediaType| を "`application/octet-stream`" に設定する。
+                                    </li>
+                                    <li>
+                                        |records| を « |mimeRecord| » というリストとする。
+                                    </li>
+                                    <li>
+                                        |source| の records を |records| に設定する。
+                                    </li>
+                                </ol>
+                            </dd>
                             <dt>{{NDEFMessageInit}}</dt>
-                            <ul>
-                                <li>
-                                    |source| の records が [= list/is empty =] の場合、{{TypeError}} を
-                                    [= exception/throw =] します。
-                                </li>
-                                <li>
-                                    |recordsDepth| を 1 増やします。
-                                </li>
-                                <li>
-                                    |recordsDepth| > `32` の場合、{{TypeError}} を
-                                    [= exception/throw =] します。
-                                    <aside class="note">
-                                        実運用上、NDEF メッセージに保存できる容量には限りがあるため、
-                                        本仕様はネストされたメッセージの深さに上限を設けています。
-                                        開発者がこの上限に達することはまずありません。
-                                        <a href="https://github.com/w3c/web-nfc/issues/620">issue #620</a> を参照。
-                                    </aside>
-                                </li>
-                            </ul>
-                            <dt>unmatched type</dt>
-                            <ul>
-                                <li>
-                                    {{TypeError}} を [= exception/throw =] します。
-                                </li>
-                            </ul>
+                            <dd>
+                                <ol>
+                                    <li>
+                                        |source| の records が [= list/is empty =] の場合、{{TypeError}} を
+                                        [= exception/throw =] する。
+                                    </li>
+                                    <li>
+                                        |recordsDepth| を1増加させる。
+                                    </li>
+                                    <li>
+                                        |recordsDepth| > `32` の場合、{{TypeError}} を [= exception/throw =] する。
+                                        <aside class="note">
+                                            実用上、保存できる
+                                            NDEFメッセージの容量には限りがあるため、この仕様では
+                                            開発者が到達する可能性の低い、入れ子になったメッセージの
+                                            深さに上限を設ける。<a href="https://github.com/w3c/web-nfc/issues/620">
+                                                課題 #620</a>を参照。
+                                        </aside>
+                                    </li>
+                                </ol>
+                            </dd>
                         </dl>
                     </li>
                     <li>
-                        これらの手順の結果として UA により作成される <a>NDEF message</a> の表記を |output| とします。
+                        |output| を<a>NDEFメッセージ</a>の表記とする
+                        UAがこれらの手順の結果として作成するもの。
                     </li>
                     <li>
-                        <a>list</a> |source| の records 内の [= list/For each =] |record:NDEFRecordInit| について次を実行します:
+                        [= list/For each =] |record:NDEFRecordInit| を<a>リスト</a>内の
+                        |source| の records から取り出し、以下の手順を実行する:
                         <ol>
                             <li>
-                                |record:NDEFRecordInit|、|context|、|recordsDepth| を与えて
-                                <a>create NDEF record</a> を実行した結果、または基盤プラットフォームが
-                                等価な値を |ndef| に提供することを確実にします。アルゴリズムが例外 |e| を投げた場合、
-                                その例外 |e| を再度投げます。
+                                |ndef| を<a>NDEFレコードを作成する</a>を実行した結果とする
+                                |record:NDEFRecordInit|、|context:string|、|recordsDepth|を指定するか、
+                                基盤となるプラットフォームが|ndef|と同等の値を提供することを
+                                確認する。
                             </li>
                             <li>
-                                |output| に |ndef| を追加します。
+                                |ndef| を |output| に追加する。
                             </li>
                         </ol>
                     </li>
                     <li>
-                        |output| と |context| を与えて <a>check created records</a> を実行し、|error: Error| を投げた場合、
-                        その |error| を再度投げます。
+                        |output| と |context| を指定して<a>作成されたレコードを確認する</a>。
                     </li>
                     <li>
-                        |output| を返します。
+                        |output| を返す。
                     </li>
                 </ol>
             </div>
@@ -2480,98 +2500,99 @@
             <section>
                 <h3>NDEF レコードの作成</h3>
                 <div>
-                    |record:NDEFRecordInit|、|context:string|、|recordsDepth:unsigned short| を与えて
-                    <dfn>create NDEF record</dfn> するには、次の手順を実行します:
+                    <dfn>NDEFレコードを作成する</dfn>には |record:NDEFRecordInit| を指定し、
+                    |context:string| と |recordsDepth:unsigned short| を指定して、以下の手順を実行する:
                     <ol data-link-for="NDEFRecordInit">
                         <li>
-                            UA により作成される <a>NDEF record</a> の表現を |ndef| とします。
+                            |ndef| を<a>NDEFレコード</a>の表現とし、
+                            UAによって作成されるものとする。
                         </li>
                         <li>
                             |record| の <a>id</a> が undefined でない場合:
                             <ul>
                                 <li>
-                                    |identifier| を |record| の <a>id</a> とします。
+                                    |identifier| を |record| の <a>id</a> とする。
                                 </li>
                                 <li>
-                                    |ndef| の <a>IL field</a> を `1` に設定します。
+                                    |ndef| の <a>ILフィールド</a> を `1` に設定する。
                                 </li>
                                 <li>
-                                    |ndef| の <a>ID LENGTH field</a> を |identifier| の長さに設定します。
+                                    |ndef| の <a>ID LENGTHフィールド</a> を
+                                    |identifier| の長さに設定する。
                                 </li>
                                 <li>
-                                    |ndef| の <a>ID field</a> を |identifier| に設定します。
+                                    |ndef| の <a>IDフィールド</a> を |identifier| に設定する。
                                 </li>
                             </ul>
                         </li>
                         <li>
-                            |record| の <a>recordType</a> に応じて切り替え、以下に示すアルゴリズムを
-                            |record|、|ndef|、|context|、|recordsDepth| で呼び出し、その結果を返します。
-                            例外 |e| が投げられた場合、その例外 |e| を再度投げます。
+                            |record| の <a>recordType</a> に応じて分岐する:
                             <dl>
                                 <dt>"`empty`"</dt>
-                                <ul>
-                                    <li>
-                                        <a>map empty record to NDEF</a>。
-                                    </li>
-                                </ul>
+                                <dd>
+                                    <a>空のレコードをNDEFにマッピングする</a>を実行し、
+                                    |record| と |ndef| を指定した結果を返す。
+                                </dd>
                                 <dt>"`text`"</dt>
-                                <ul>
-                                    <li>
-                                        <a>map text to NDEF</a>。
-                                    </li>
-                                </ul>
+                                <dd>
+                                    <a>テキストをNDEFにマッピングする</a>を実行し、
+                                    |record| と |ndef| を指定した結果を返す。
+                                </dd>
                                 <dt>"`url`"</dt>
-                                <ul>
-                                    <li>
-                                        <a>map a URL to NDEF</a>。
-                                    </li>
-                                </ul>
+                                <dd>
+                                    <a>URLをNDEFにマッピングする</a>を実行し、
+                                    |record| と |ndef| を指定した結果を返す。
+                                </dd>
                                 <dt>"`mime`"</dt>
-                                <ul>
-                                    <li>
-                                        <a>map binary data to NDEF</a>。
-                                    </li>
-                                </ul>
+                                <dd>
+                                    <a>バイナリデータをNDEFにマッピングする</a>を実行し、
+                                    |record| と |ndef| を指定した結果を返す。
+                                </dd>
                                 <dt>"`smart-poster`"</dt>
-                                <ul>
-                                    <li>
-                                        <a>map smart poster to NDEF</a>。
-                                    </li>
-                                </ul>
+                                <dd>
+                                    <a>スマートポスターをNDEFにマッピングする</a>を実行し、
+                                    |record|、|ndef|、|recordsDepth| を指定した結果を返す。
+                                </dd>
                                 <dt>"`absolute-url`"</dt>
-                                <ul>
-                                    <li>
-                                        <a>map absolute-URL to NDEF</a>。
-                                    </li>
-                                </ul>
+                                <dd>
+                                    <a>絶対URLをNDEFにマッピングする</a>を実行し、
+                                    |record|、|ndef|、|context| を指定した結果を返す。
+                                </dd>
+                                <dt>それ以外の場合</dt>
+                                <dd>
+                                    <ol>
+                                        <li>
+                                            |record| の <a>recordType</a> がコロン
+                                            `U+003A` (`:`) で始まる場合:
+                                            <ol>
+                                                <li>
+                                                    |context| が `""` の場合（すなわち |record| がペイロードとして
+                                                    別の <a>NDEFレコード</a> に属していない場合）、[= exception/throw =]
+                                                    {{TypeError}} を投げる。
+                                                </li>
+                                                <li>
+                                                    <a>ローカルタイプを検証する</a>手順を実行し、
+                                                    |record| の <a>recordType</a> の結果が false の場合、
+                                                    [= exception/throw =] {{TypeError}} を投げる。
+                                                </li>
+                                                <li>
+                                                    <a>ローカルタイプをNDEFにマッピングする</a>を実行し、
+                                                    |record|、|ndef|、|context|、|recordsDepth| を指定した結果を返す。
+                                                </li>
+                                            </ol>
+                                        </li>
+                                        <li>
+                                            |record| の
+                                            <a>recordType</a> に対して<a>外部タイプを検証する</a>を実行した結果が true の場合、
+                                            <a>外部データをNDEFにマッピングする</a>を実行し、|record|、|ndef|、
+                                            |context|string|、|recordsDepth| を指定した結果を返す。
+                                        </li>
+                                        <li>
+                                            それ以外の場合、[= exception/throw =] {{TypeError}} を投げる。
+                                        </li>
+                                    </ol>
+                                </dd>
                             </dl>
-                        </li>
-                        <li>
-                            |record| の <a>recordType</a> がコロン `U+003A` (`:`) で始まる場合:
-                            <ul>
-                                <li>
-                                    |context| が `""`（すなわち |record| が別の <a>NDEF record</a> のペイロードではない）
-                                    の場合、{{TypeError}} を [= exception/throw =] します。
-                                </li>
-                                <li>
-                                    |record| の <a>recordType</a> に対して <a>validate local type</a> を実行して
-                                    false を返す場合、{{TypeError}} を [= exception/throw =] します。
-                                </li>
-                                <li>
-                                    |record|、|ndef|、|context|、|recordsDepth| を与えて
-                                    <a>map local type to NDEF</a> を実行した結果を返します。
-                                    それが例外 |e| を投げる場合、その例外 |e| を再度投げます。
-                                </li>
-                            </ul>
-                        </li>
-                        <li>
-                            |record| の <a>recordType</a> に対して <a>validate external type</a> が true を返す場合、
-                            |record|、|ndef|、|context|、|recordsDepth| を与えて
-                            <a>map external data to NDEF</a> を返します。
-                            それが例外 |e| を投げる場合、その例外 |e| を再度投げます。
-                        </li>
-                        <li>
-                            それ以外の場合、{{TypeError}} を [= exception/throw =] し、これらの手順を中止します。
                         </li>
                     </ol>
                 </div>
@@ -2703,138 +2724,143 @@
             <section>
                 <h3>文字列から NDEF へのマッピング</h3>
                 <div>
-                    |record:NDEFRecordInit| と |ndef| を与えて <dfn>map text to NDEF</dfn> するには、次の手順を実行します:
+                    <dfn>テキストをNDEFにマッピングする</dfn>には |record:NDEFRecordInit| and |ndef| を指定して、
+                    以下の手順を実行する:
                     <p class="note">
-                        これは、クライアントが特に [=well-known type record=] としてテキストを書き込みたい場合に有用です。
-                        他の選択肢として、明示的な <a>MIME type</a> のテキスト型を用いる "`mime`" の値を使用することもでき、
-                        例えば "`text/xml`" や "`text/vcard`" を用いることで、より明確な区別が可能です。
+                        これは、クライアントが特にテキストを
+                        [=well-known type record=] 内に書き込みたい場合に有用である。
+                        別の方法として、値 "`mime`" を使用し、
+                        明示的な <a>MIMEタイプ</a> テキスト型を指定すると、
+                        より適切に区別できる。例えば "`text/xml`" を使う場合や、
+                        "`text/vcard`" を使う場合などである。
                     </p>
                     <ol class=algorithm data-link-for="NDEFRecordInit">
                         <li>
-                            |record| の <a>mediaType</a> が undefined でない場合、{{TypeError}} を
-                            [= exception/throw =] します。
+                            |record| の <a>mediaType</a> が undefined でない場合、
+                            [= exception/throw =] {{TypeError}} を投げる。
                         </li>
                         <li>
-                            |record| の <a>data</a> の型が {{DOMString}} または {{BufferSource}} でない場合、
-                            {{TypeError}} を [= exception/throw =] し、これらの手順を中止します。
+                            |record| の <a>data</a> の型が {{DOMString}} または
+                            {{BufferSource}} でない場合、[= exception/throw =] {{TypeError}} を投げ、
+                            これらの手順を中止する。
                         </li>
                         <li>
-                            |documentLanguage:string| を [=document element=] の <a>lang</a> 属性とします。
+                            |documentLanguage:string| を [=document element=] の
+                            <a>lang</a> 属性とする。
                         </li>
                         <li>
-                            |documentLanguage| が空文字列である場合、"`en`" に設定します。
+                            |documentLanguage| が空文字列の場合、"`en`" に設定する。
                         </li>
                         <li>
-                            |language:string| を、存在する場合は |record| の <a>lang</a> に、そうでなければ |documentLanguage| に設定します。
-                        </li>
-                        <li>|record| の <a>data</a> の型で分岐します:
-                            <dl>
-                                <dt>{{DOMString}}</dt>
-                                <ol>
-                                    <li>
-                                        |record| の <a>encoding</a> が undefined ではなく、かつ "`utf-8`" でもない場合、
-                                        {{TypeError}} を [= exception/throw =] し、これらの手順を中止します。
-                                    </li>
-                                    <li>
-                                        |encoding label:string| を "`utf-8`" に設定します。
-                                    </li>
-                                </ol>
-                                <dt>{{BufferSource}}</dt>
-                                <ol>
-                                    <li>
-                                        |encoding label:string| を、存在する場合は |record| の <a>encoding</a> に、
-                                        そうでなければ "`utf-8`" に設定します。
-                                    </li>
-                                    <li>
-                                        |encoding label| が "`utf-8`"、"`utf-16`"、"`utf-16le`"、"`utf-16be`" のいずれでもない場合、
-                                        {{TypeError}} を [= exception/throw =] します。
-                                    </li>
-                                </ol>
-                            </dl>
+                            |language:string| を、|record| の <a>lang</a> が [= map/exists =] する場合はその値、
+                            そうでなければ |documentLanguage| とする。
                         </li>
                         <li>
-                            |encoding name| を、|encoding label| から
-                            <a data-cite="encoding#concept-encoding-get">取得</a>された [=encoding/name|name=] とします。
+                            |encoding label:string| を "`utf-8`" とする。
                         </li>
                         <li>
-                            |header:byte| を次のように構築した <a>byte</a> とします:
+                            |record| の <a>data</a> の型が {{DOMString}} の場合:
                             <ol>
                                 <li>
-                                    |encoding name| が UTF-8 に等しい場合、ビット `7` を `0` に設定し、
-                                    そうでなければ `1` に設定します。
-                                </li>
-                                <li>
-                                    ビット `6` を `0`（予約）に設定します。
-                                </li>
-                                <li>
-                                    |languageLength:octet| を |language| <a>string</a> の長さとします。
-                                </li>
-                                <li>
-                                    |languageLength| を 6 ビットに格納できない場合（|languageLength| > 63）、
-                                    {{SyntaxError}} を [= exception/throw =] します。
-                                </li>
-                                <li>
-                                    ビット `5` からビット `0` に |languageLength| を設定します。
+                                    |record| の <a>encoding</a> が undefined でも
+                                    "`utf-8`" でもない場合、[= exception/throw =] {{TypeError}} を投げる。
                                 </li>
                             </ol>
                         </li>
                         <li>
-                            |data:byte sequence| を空の [= byte sequence =] とします。
+                            それ以外の場合:
                             <ol>
                                 <li>
-                                    |data| の最初の <a>byte</a>（位置 0）を |header| に設定します。
+                                    |record| の <a>encoding</a> が [= map/exists =] する場合、
+                                    |encoding label| を |record| の <a>encoding</a> に設定する。
                                 </li>
                                 <li>
-                                    |data| の位置 1（2 番目の <a>byte</a>）から |languageLength| までを |language| に設定します。
-                                </li>
-                                <li>|record| の <a>data</a> の型で分岐します:
-                                    <dl>
-                                        <dt>{{DOMString}}</dt>
-                                        <ol>
-                                            <li>
-                                                |stream:byte stream| を、|record| の <a>data</a> に
-                                                <a data-cite="encoding#concept-stream">UTF-8 encode</a> を実行した結果の
-                                                <a data-cite="encoding#concept-stream">byte stream</a> とします。
-                                            </li>
-                                            <li>
-                                                <a data-cite="encoding#concept-stream-read">read</a> が
-                                                <a data-cite="encoding#end-of-stream">end-of-stream</a> を返すまで、
-                                                |stream| から |data|（位置 |languageLength| + 1 から）へバイトを
-                                                <a data-cite="encoding#concept-stream-read">読み込み</a>ます。
-                                            </li>
-                                        </ol>
-                                        <dt>{{BufferSource}}</dt>
-                                        <ol>
-                                            <li>
-                                                |record| の <a>data</a> のバイトを |data| の（位置 |languageLength| + 1 から）
-                                                設定します。
-                                            </li>
-                                        </ol>
-                                    </dl>
+                                    |encoding label| が "`utf-8`"、"`utf-16`"、
+                                    "`utf-16le`" または "`utf-16be`" のいずれとも等しくない場合、[= exception/throw =] {{TypeError}} を
+                                    投げる。
                                 </li>
                             </ol>
                         </li>
                         <li>
-                            |length:unsigned long| を |data| の [=byte sequence/length=] とします。
+                            |encoding name| を [=encoding/name|name=]
+                            <a data-cite="encoding#concept-encoding-get">取得する</a>
+                            |encoding label| から得られる値とする。
                         </li>
                         <li>
+                            |header:byte| を次の方法で構築した <a>バイト</a> とする:
                             <ol>
                                 <li>
-                                    |ndef| の <a>TNF field</a> を `1`（[=well-known type record=]）に設定します。
+                                    |encoding name| が UTF-8 と等しい場合、bit `7` を値
+                                    `0` に設定し、それ以外の場合は値を `1` に設定する。
                                 </li>
                                 <li>
-                                    |ndef| の <a>TYPE field</a> を "`T`"（`0x54`）に設定します。
+                                    bit `6` を値 `0`（予約済み）に設定する。
                                 </li>
                                 <li>
-                                    |ndef| の <a>PAYLOAD LENGTH field</a> を |length| に設定します。
+                                    |languageLength:octet| を
+                                    |language| <a>文字列</a> の長さとする。
                                 </li>
                                 <li>
-                                    |length| > `0` の場合、|ndef| の <a>PAYLOAD field</a> を |data| に設定します。
+                                    |languageLength| を6ビットで格納できない場合
+                                    （|languageLength| > 63）、[= exception/throw =] {{SyntaxError}} を投げる。
+                                </li>
+                                <li>
+                                    bit `5` から bit `0` までを |languageLength| に設定する。
                                 </li>
                             </ol>
                         </li>
                         <li>
-                            |ndef| を返します。
+                            |data:byte sequence| を空の [= byte sequence =] とする。
+                            <ol>
+                                <li>
+                                    |data| の最初の <a>バイト</a>（位置 0）を |header| に設定する。
+                                </li>
+                                <li>
+                                    |data| の位置 1（2番目の <a>バイト</a>）から位置 |languageLength|
+                                    までを |language| に設定する。
+                                </li>
+                                <li>
+                                    |record| の <a>data</a> の型が {{DOMString}} の場合:
+                                    <ol>
+                                        <li>
+                                            |stream:byte stream| を、以下によって得られる
+                                            <a data-cite="encoding#concept-stream">バイトストリーム</a>とする:
+                                            |record| の <a>data</a> に対して<a>UTF-8エンコード</a>を実行する。
+                                        </li>
+                                        <li>
+                                            |stream| から |data| にバイトを<a data-cite="encoding#concept-stream-read">読み取る</a>
+                                            （位置 |languageLength| + 1 から）、<a
+                                                data-cite="encoding#concept-stream-read">読み取り</a>が
+                                            <a data-cite="encoding#end-of-stream">ストリーム終端</a>を返すまで。
+                                        </li>
+                                    </ol>
+                                </li>
+                                <li>
+                                    それ以外の場合、|record| の <a>data</a> のバイトを |data| に設定する
+                                    （位置 |languageLength| + 1 から）。
+                                </li>
+                            </ol>
+                        </li>
+                        <li>
+                            |length:unsigned long| を |data| の [=byte sequence/length=]
+                            に設定する。
+                        </li>
+                        <li>
+                            |ndef| の <a>TNFフィールド</a> を `1` に設定する（
+                            [=well-known type record=]）。
+                        </li>
+                        <li>
+                            |ndef| の <a>TYPEフィールド</a> を "`T`"（`0x54`）に設定する。
+                        </li>
+                        <li>
+                            |ndef| の <a>PAYLOAD LENGTHフィールド</a> を |length| に設定する。
+                        </li>
+                        <li>
+                            |length| > `0` の場合、|ndef| の <a>PAYLOADフィールド</a>を
+                            |data| に設定する。
+                        </li>
+                        <li>
+                            |ndef| を返す。
                         </li>
                     </ol>
                 </div>
@@ -3235,86 +3261,96 @@
             <section>
                 <h3><strong>makeReadOnly()</strong> メソッド</h3>
                 <div id="steps-make-read-only">
-                    <dfn>NDEFReader.makeReadOnly</dfn> メソッドは、呼び出されたとき、
-                    <dfn>make an NFC tag permanently read-only</dfn> アルゴリズムを実行しなければなりません:
+                    この
+                    <dfn>NDEFReader.makeReadOnly</dfn> メソッドは、呼び出されたとき、以下の
+                    <dfn>NFCタグを恒久的に読み取り専用にする</dfn> アルゴリズムを実行しなければならない:
                     <ol class=algorithm>
                         <li>
-                            |p:Promise| を新しい {{Promise}} オブジェクトとします。
+                            |p:Promise| を新しい {{Promise}} オブジェクトとする。
                         </li>
                         <li>
-                            現在アクティブな <a>top-level browsing context</a> で実行していない場合、|p| を
-                            {{"InvalidStateError"}} で reject して |p| を返します。
+                            現在アクティブな<a>トップレベルの
+                                閲覧コンテキスト</a>内で現在実行中でない場合、|p| を
+                            {{"InvalidStateError"}} で拒否し、|p| を返す。
                         </li>
                         <li>
-                            |options:NDEFMakeReadOnlyOptions| を第 1 引数とします。
+                            |options:NDEFMakeReadOnlyOptions| を第1引数とする。
                         </li>
                         <li>
-                            |signal:AbortSignal| を、存在すれば |options| の同名の辞書メンバー、そうでなければ null とします。
+                            |signal:AbortSignal| を、存在する場合は同名の|options|の辞書メンバー、
+                            それ以外の場合は null とする。
                         </li>
                         <li>
-                            |signal| が [= AbortSignal/aborted =] の場合、|signal| の [=AbortSignal/abort reason=] で |p| を
-                            reject し、|p| を返します。
+                            |signal| が [= AbortSignal/aborted =] の場合、|p| を
+                            |signal| の [=AbortSignal/abort reason=] で拒否し、|p| を返す。
                         </li>
                         <li>
-                            |signal| が null でない場合、|signal| に
+                            |signal| が null でない場合、
                             <a data-cite="dom#abortsignal-abort-algorithms">
-                                次の中止手順</a>を追加します:
+                                以下の中止手順を追加する</a>を |signal| に対して行う:
                             <ol>
                                 <li>
-                                    <a>environment settings object</a> 上で
-                                    <a>abort a pending make read-only operation</a> を実行します。
+                                    <a>保留中の読み取り専用化操作を中止する</a>を
+                                    <a>環境設定オブジェクト</a>に対して実行する。
                                 </li>
                             </ol>
                         </li>
                         <li>
-                            [=promise/React=] を行う対象は |p|:
+                            |p| に対して [=promise/React=] する:
                             <ol>
                                 <li>
-                                    |p| が settle（fulfill または reject）された場合、存在すれば
-                                    <a>pending makeReadOnly tuple</a> をクリアします。
+                                    |p| が決着し（履行または拒否され）、そのプロミスが |p| である
+                                    <a>保留中のmakeReadOnlyタプル</a>が存在する場合、
+                                    <a>保留中のmakeReadOnlyタプル</a>をクリアする。
                                 </li>
                             </ol>
                         </li>
                         <li>
-                            |p| を返し、次の手順を<a>in parallel</a> に実行します:
+                            |p| を返し、以下の手順を<a>並行して</a>実行する:
                             <ol>
                                 <li>
-                                    <a>obtain permission</a> が false を返す場合、|p| を {{"NotAllowedError"}} で
-                                    reject し、これらの手順を中止します。
+                                    <a>権限を取得する</a>手順が false を返す場合、
+                                    |p| を {{"NotAllowedError"}} で拒否し、
+                                    これらの手順を中止する。
                                 </li>
                                 <li>
-                                    基盤となる <a>NFC Adapter</a> が存在しない、または接続を確立できない場合、
-                                    |p| を {{"NotSupportedError"}}
-                                    で reject し、これらの手順を中止します。
+                                    基盤となる<a>NFCアダプター</a>がない場合、または接続を
+                                    確立できない場合、|p| を
+                                    {{"NotSupportedError"}}
+                                    で拒否し、これらの手順を中止する。
                                 </li>
                                 <li>
-                                    UA が基盤の <a>NFC Adapter</a> にアクセスすることを許可されていない場合（例: ユーザー設定）、
-                                    |p| を {{"NotReadableError"}}
-                                    で reject し、これらの手順を中止します。
+                                    UA が基盤となる<a>NFCアダプター</a>へのアクセスを許可されていない場合
+                                    （例えば、ユーザー設定による）、|p| を
+                                    {{"NotReadableError"}}
+                                    で拒否し、これらの手順を中止する。
                                 </li>
                                 <li>
-                                    実装は |p| を {{"NotSupportedError"}}
-                                    で reject してもよく、これらの手順を中止してもかまいません（MAY）。
+                                    実装は |p| を
+                                    {{"NotSupportedError"}}
+                                    で拒否し、これらの手順を中止してもよい。
                                     <p class="note">
-                                        UA はこの地点で中止することがあります。終了の理由は実装詳細です。
-                                        例えば、実装が要求された操作をサポートできない場合があります。
+                                        UA はこの時点で中止する場合がある。終了の理由は
+                                        実装の詳細である。例えば、実装が要求された操作に
+                                        対応できない場合がある。
                                     </p>
                                 </li>
                                 <li>
-                                    <a>abort a pending make read-only operation</a> を試みます。
+                                    <a>保留中の読み取り専用化操作を中止する</a>ことを試みる。
                                     <p class="note">
-                                        読み取り専用化操作は、それまでに構成された読み取り専用化操作をすべて置き換えます。
+                                        読み取り専用化操作は、以前に設定されたすべての
+                                        読み取り専用化操作を置き換える。
                                     </p>
                                 </li>
                                 <li>
-                                    <a>pending makeReadOnly tuple</a> を (`this`, |p|) に設定します。
+                                    <a>保留中のmakeReadOnlyタプル</a>を (|p|, `this`) に設定する。
                                 </li>
                                 <li>
-                                    <a>NFC tag</a> |device| が通信範囲に入ったときはいつでも、
-                                    <a>start the NFC make read-only</a> の手順を実行します。
+                                    <a>NFCタグ</a> |device| が通信範囲内に入るたびに、
+                                    <a>NFC読み取り専用化を開始する</a>手順を実行する。
                                     <p class="note">
-                                        <a>NFC is suspended</a> の場合、ユーザーによって promise が中止されるか、
-                                        <a>NFC tag</a> が通信範囲に入るまで待機を続けます。
+                                        <a>NFCが一時停止されている</a>場合、ユーザーがプロミスを
+                                        中止するか、<a>NFCタグ</a>が通信範囲内に入るまで待機を続ける。
                                     </p>
                                 </li>
                             </ol>
@@ -3324,36 +3360,41 @@
                 </div>
 
                 <div id="steps-start-nfc-make-read-only">
-                    <dfn>start the NFC make read-only</dfn> するには、次の手順を実行します:
+                    <dfn>NFC読み取り専用化を開始する</dfn>には、以下の手順を実行する:
                     <ol class=algorithm>
                         <li>
-                            |p:Promise| を <a>pending makeReadOnly tuple</a> の promise とします。
+                            |p:Promise| を<a>保留中のmakeReadOnlyタプル</a>のプロミスとする。
                         </li>
                         <li>
-                            近接範囲の <a>NFC tag</a> がフォーマットのための <a>NDEF</a> 技術を公開しない場合、
-                            |p| を {{"NotSupportedError"}} で reject して |p| を返します。
+                            近接範囲内の<a>NFCタグ</a>がフォーマット用の
+                            <a>NDEF</a>技術を公開していない場合、
+                            |p| を {{"NotSupportedError"}} で拒否し、
+                            |p| を返す。
                         </li>
                         <li>
-                            <a href="#nfc-is-suspended">NFC is not suspended</a> であることを検証します。
+                            <a href="#nfc-is-suspended">NFCが一時停止されていないこと</a>を確認する。
                         </li>
                         <li>
-                            成功した場合、次を実行します:
+                            成功した場合、以下の手順を実行する:
                             <ol>
                                 <li>
-                                    通信範囲内の <a>NFC adapter</a> を用いて、|device| を恒久的に読み取り専用にします。
-                                </li><li>
-                                操作が失敗した場合、|p| を {{"NetworkError"}}
-                                で reject し、これらの手順を中止します。
+                                    |device| と通信範囲内にある<a>NFCアダプター</a>を使用して、
+                                    |device| を恒久的に読み取り専用にする。
+                                </li>
+                                <li>
+                                    操作が失敗した場合、|p| を
+                                    {{"NetworkError"}}
+                                    で拒否し、これらの手順を中止する。
+                                </li>
+                                <li>
+                                    操作が完了したら、|p| を解決する。
+                                </li>
+                                <p class="note">
+                                    この操作は一方向の処理であり、元に戻すことはできない。
+                                    NFCタグが読み取り専用になると、それ以降は書き込めない。
+                                </p>
+                            </ol>
                         </li>
-                        <li>
-                            操作が完了したら、|p| を resolve します。
-                        </li>
-                        <p class="note">
-                            この操作は一方向であり、元に戻すことはできません。
-                            一度 NFC タグを読み取り専用にすると、以後書き込みはできません。
-                        </p>
-                    </ol>
-                    </li>
                     </ol>
                 </div>
             </section>
@@ -3631,11 +3672,10 @@
                                 |messageEnd| が true の場合、
                                 <ol>
                                     <li>
-                                        |records| と |context| を与えて <a>check parsed records</a> を実行し、
-                                        |error| を投げた場合、|promise| を |error| で reject し、これらの手順を中止します。
+                                        |records| と |context| を指定して<a>解析済みレコードを確認する</a>。
                                     </li>
                                     <li>
-                                        それ以外の場合、これらのサブ手順を終了します（ループを終了）。
+                                        これらのサブステップを中止する（ループを終了する）。
                                     </li>
                                 </ol>
                             </li>
@@ -3685,104 +3725,122 @@
             <section>
                 <h3>NDEF レコードのパース</h3>
                 <div>
-                    |ndef| および |context:string| を与えて <dfn>parse an NDEF record</dfn> を
-                    |record:NDEFRecord| に行うには、次の手順を実行します:
+                    <dfn>NDEFレコードを解析する</dfn>には、|ndef| と |context:string| を
+                    |record:NDEFRecord| に変換するため、以下の手順を実行する:
                     <ol class=algorithm data-link-for="NDEFRecord">
                         <li>
-                            |record| の <a>id</a> を |ndef| の |id:string| に設定します。
+                            |record| の <a>id</a> を |ndef| の |id:string| に設定する。
                         </li>
                         <li>
-                            |record| の <a>lang</a> を null に設定します。
+                            |record| の <a>lang</a> を null に設定する。
                         </li>
                         <li>
-                            |record| の <a>encoding</a> を null に設定します。
+                            |record| の <a>encoding</a> を null に設定する。
                         </li>
                         <li>
-                            |ndef| の |typeNameField:number|（<a>TNF field</a>）が `0`（<a>empty record</a>）の場合:
+                            |ndef| の |typeNameField:number|（<a>TNFフィールド</a>）が `0`
+                            （<a>空のレコード</a>）の場合:
                             <ol>
                                 <li>
-                                    |record| の <a>id</a> を null に設定します。
+                                    |record| の <a>id</a> を null に設定する。
                                 </li>
                                 <li>
-                                    |record| の <a>recordType</a> を "`empty`" に設定します。
+                                    |record| の <a>recordType</a> を "`empty`" に設定する。
                                 </li>
                                 <li>
-                                    |record| の <a>mediaType</a> を null に設定します。
+                                    |record| の <a>mediaType</a> を null に設定する。
                                 </li>
                                 <li>
-                                    |record| の <a>data</a> を null に設定します。
+                                    |record| の <a>data</a> を null に設定する。
                                 </li>
                             </ol>
                         </li>
                         <li>
-                            |ndef| の |typeNameField| が `1`（[=well-known type record=]）の場合:
+                            それ以外の場合、|ndef| の |typeNameField| が `1`（[=well-known type record=]）の場合、
                             <ol>
                                 <li>
-                                    |ndef| の |type:string| が <strong>"`T`"（`0x54`）</strong> の場合、
-                                    |record| を |ndef| に対して <a>parse an NDEF text record</a> を実行した結果に設定します。
+                                    |ndef| の |type:string| が <strong>"`T`" (`0x54`)</strong> の場合、
+                                    |record| を
+                                    <a>NDEFテキストレコードを解析する</a>ことの結果に設定する。
                                 </li>
                                 <li>
-                                    |ndef| の |type:string| が <strong>"`U`"（`0x55`）</strong> の場合、
-                                    |record| を |ndef| に対して <a>parse an NDEF URL record</a> を実行した結果に設定します。
+                                    それ以外の場合、|ndef| の |type:string| が <strong>"`U`" (`0x55`)</strong> の場合、
+                                    |record| を
+                                    <a>NDEF URLレコードを解析する</a>ことの結果に設定する。
                                 </li>
                                 <li>
-                                    |ndef| の |type:string| が <strong>"`Sp`"（`0x53` `0x70`）</strong> の場合、
-                                    |record| を |ndef| に対して <a>parse an NDEF smart-poster record</a> を実行した結果に設定します。
+                                    それ以外の場合、|ndef| の |type:string| が <strong>"`Sp`" (`0x53` `0x70`)</strong> の場合、
+                                    |record| を
+                                    <a>NDEFスマートポスターレコードを解析する</a>ことの結果に設定する。
                                 </li>
                                 <li>
-                                    |ndef| の |type:string| が <strong>"`s`"（`0x73`）</strong> で、
-                                    |context| が `"smart-poster"` と等しい場合、
-                                    |record| を |ndef| に対して <a>parse a smart-poster size record</a> を実行した結果に設定します。
+                                    それ以外の場合、|ndef| の |type:string| が <strong>"`s`" (`0x73`)</strong>
+                                    であり、|context| が `"smart-poster"` と等しい場合、
+                                    |record| を
+                                    <a>スマートポスターのサイズレコードを解析する</a>ことの結果に設定する。
                                 </li>
                                 <li>
-                                    |ndef| の |type:string| が <strong>"`t`"（`0x74`）</strong> で、
-                                    |context| が `"smart-poster"` と等しい場合、
-                                    |record| を |ndef| に対して <a>parse a smart-poster type record</a> を実行した結果に設定します。
+                                    それ以外の場合、|ndef| の |type:string| が <strong>"`t`" (`0x74`)</strong>
+                                    であり、|context| が `"smart-poster"` と等しい場合、
+                                    |record| を
+                                    <a>スマートポスターのタイプレコードを解析する</a>ことの結果に設定する。
                                 </li>
                                 <li>
-                                    |ndef| の |type:string| が <strong>"`act`"（`0x61` `0x63` `0x74`）
-                                    </strong> で、|context| が `"smart-poster"` と等しい場合、
-                                    |record| を |ndef| に対して <a>parse a smart-poster action record</a> を実行した結果に設定します。
+                                    それ以外の場合、|ndef| の |type:string| が <strong>"`act`" (`0x61` `0x63` `0x74`)
+                                    </strong>であり、|context| が `"smart-poster"` と等しい場合、
+                                    |record| を
+                                    <a>スマートポスターのアクションレコードを解析する</a>ことの結果に設定する。
                                 </li>
                                 <li>
-                                    |ndef| の |type:string| に対して <a>validate local type</a> を実行して
-                                    true を返す場合、
+                                    それ以外の場合、<a>ローカルタイプを検証する</a>手順を実行し、
+                                    |ndef| の |type:string| に対する結果が true の場合、
                                     <ol>
                                         <li>
                                             |context| が `"external"` または `"smart-poster"` でない場合、
-                                            {{TypeError}} を [= exception/throw =] します。
+                                            [= exception/throw =] {{TypeError}} を投げる。
                                         </li>
                                         <li>
-                                            |record| を |ndef| に対して <a>parse a local type record</a> を実行した結果に設定します。
+                                            |record| を
+                                            <a>ローカルタイプレコードを解析する</a>ことの結果に設定する。
                                         </li>
                                     </ol>
                                 </li>
                                 <li>
-                                    それ以外の場合、{{TypeError}} を [= exception/throw =] します。
+                                    それ以外の場合、[= exception/throw =] {{TypeError}} を投げる。
                                 </li>
                             </ol>
                         </li>
                         <li>
-                            |ndef| の |typeNameField| が `2`（<a>MIME type record</a>）の場合、
-                            |record| を |ndef| に対して <a>parse an NDEF MIME type record</a> を実行した結果に設定するか、
-                            基盤プラットフォームが |record| オブジェクトのプロパティに等価な値を提供することを確実にします。
+                            それ以外の場合、|ndef| の |typeNameField| が `2`（<a>MIMEタイプレコード</a>）の場合、
+                            |record| を
+                            <a>NDEF MIMEタイプレコードを解析する</a>ことの結果に設定するか、
+                            基盤となるプラットフォームが |record| オブジェクトのプロパティに
+                            同等の値を提供することを確認する。
                         </li>
                         <li>
-                            |ndef| の |typeNameField| が `3`（<a>absolute-URL record</a>）の場合、
-                            |record| を |ndef| に対して <a>parse an NDEF absolute-URL record</a> を実行した結果に設定します。
+                            それ以外の場合、|ndef| の |typeNameField| が `3`（<a>絶対URLレコード</a>）の場合、
+                            |record| を
+                            <a>NDEF絶対URLレコードを解析する</a>ことの結果に設定する。
                         </li>
                         <li>
-                            |ndef| の |typeNameField| が `4`（<a>external type record</a>）の場合、
-                            |record| を |ndef| に対して <a>parse an NDEF external type record</a> を実行した結果に設定するか、
-                            基盤プラットフォームが |record| オブジェクトのプロパティに等価な値を提供することを確実にします。
+                            それ以外の場合、|ndef| の |typeNameField| が `4`（<a>外部タイプレコード</a>）の場合、
+                            |record| を
+                            <a>NDEF外部タイプレコードを解析する</a>ことの結果に設定するか、
+                            基盤となるプラットフォームが |record| オブジェクトのプロパティに
+                            同等の値を提供することを確認する。
                         </li>
                         <li>
-                            |ndef| の |typeNameField| が `5`（<a>unknown record</a>）の場合、
-                            |record| を |ndef| に対して <a>parse an NDEF unknown record</a> を実行した結果に設定するか、
-                            基盤プラットフォームが |record| オブジェクトのプロパティに等価な値を提供することを確実にします。
+                            それ以外の場合、|ndef| の |typeNameField| が `5`（<a>不明なレコード</a>）
+                            の場合、|record| を
+                            <a>NDEF不明レコードを解析する</a>ことの結果に設定するか、
+                            基盤となるプラットフォームが |record| オブジェクトの
+                            プロパティに同等の値を提供することを確認する。
                         </li>
                         <li>
-                            それ以外の場合、{{TypeError}} を [= exception/throw =] します。
+                            それ以外の場合、[= exception/throw =] {{TypeError}} を投げる。
+                        </li>
+                        <li>
+                            |record| を返す。
                         </li>
                     </ol>
                 </div>
@@ -3815,7 +3873,7 @@
                             <a>ASCII decode</a> した結果とします。
                         </li>
                         <li>
-                            |buffer:byte sequence| を、|ndefRecords| の <a>PAYLOAD field</a> の残り
+                            |buffer:byte sequence| を、|ndefRecord| の <a>PAYLOAD field</a> の残り
                             （|header| と |languageLength| バイト分を除く）の <a>byte sequence</a> とします。
                         </li>
                         <li>
@@ -3886,7 +3944,7 @@
                             |record| の <a>data</a> を null に設定して |record| を返します。
                         </li>
                         <li>
-                            |buffer:byte sequence| を、|ndefRecords| の <a>PAYLOAD field</a> の
+                            |buffer:byte sequence| を、|ndefRecord| の <a>PAYLOAD field</a> の
                             <a>byte sequence</a> とします。
                         </li>
                         <li>
@@ -3932,7 +3990,7 @@
                             |record| の <a>data</a> を null に設定して |record| を返します。
                         </li>
                         <li>
-                            |buffer:byte sequence| を、|ndefRecords| の <a>PAYLOAD field</a> の
+                            |buffer:byte sequence| を、|ndefRecord| の <a>PAYLOAD field</a> の
                             <a>byte sequence</a> とします。
                         </li>
                         <li>
@@ -3962,7 +4020,7 @@
                             {{TypeError}} を [= exception/throw =] します。
                         </li>
                         <li>
-                            |buffer:byte sequence| を、|ndefRecords| の <a>PAYLOAD field</a> の
+                            |buffer:byte sequence| を、|ndefRecord| の <a>PAYLOAD field</a> の
                             <a>byte sequence</a> とします。
                         </li>
                         <li>
@@ -3988,7 +4046,7 @@
                             |record| の <a>mediaType</a> を null に設定します。
                         </li>
                         <li>
-                            |buffer:byte sequence| を、|ndefRecords| の <a>PAYLOAD field</a> の
+                            |buffer:byte sequence| を、|ndefRecord| の <a>PAYLOAD field</a> の
                             <a>byte sequence</a> とします。
                             <p class="note">
                                 アプリケーションはこの値を、<a>smart-poster</a> 内の URI レコードが参照する
@@ -4018,7 +4076,7 @@
                             {{TypeError}} を [= exception/throw =] します。
                         </li>
                         <li>
-                            |buffer:byte sequence| を、|ndefRecords| の <a>PAYLOAD field</a> の
+                            |buffer:byte sequence| を、|ndefRecord| の <a>PAYLOAD field</a> の
                             <a>byte sequence</a> とします。
                         </li>
                         <li>
@@ -4048,7 +4106,7 @@
                             |record| の <a>mediaType</a> を null に設定します。
                         </li>
                         <li>
-                            |buffer:byte sequence| を、|ndefRecords| の <a>PAYLOAD field</a> の
+                            |buffer:byte sequence| を、|ndef| の <a>PAYLOAD field</a> の
                             <a>byte sequence</a> とします。
                         </li>
                         <li>
@@ -4075,7 +4133,7 @@
                             <a>serialize a MIME type</a> を実行した結果に設定します。
                         </li>
                         <li>
-                            |buffer:byte sequence| を、存在する場合は |ndefRecords| の <a>PAYLOAD field</a> の
+                            |buffer:byte sequence| を、存在する場合は |ndefRecord| の <a>PAYLOAD field</a> の
                             <a>byte sequence</a>、そうでなければ null とします。
                         </li>
                         <li>
@@ -4101,7 +4159,7 @@
                             |record| の <a>mediaType</a> を null に設定します。
                         </li>
                         <li>
-                            |buffer:byte sequence| を、|ndefRecords| の <a>TYPE field</a> の
+                            |buffer:byte sequence| を、|ndefRecord| の <a>TYPE field</a> の
                             <a>byte sequence</a> とします。
                         </li>
                         <li>
@@ -4146,7 +4204,7 @@
                             |record| の <a>mediaType</a> を null に設定します。
                         </li>
                         <li>
-                            |buffer:byte sequence| を、存在する場合は |ndefRecords| の <a>PAYLOAD field</a> の
+                            |buffer:byte sequence| を、存在する場合は |ndefRecord| の <a>PAYLOAD field</a> の
                             <a>byte sequence</a>、そうでなければ null とします。
                         </li>
                         <li>
@@ -4172,7 +4230,7 @@
                             |record| の <a>mediaType</a> を null に設定します。
                         </li>
                         <li>
-                            |buffer:byte sequence| を、存在する場合は |ndefRecords| の <a>PAYLOAD field</a> の
+                            |buffer:byte sequence| を、存在する場合は |ndefRecord| の <a>PAYLOAD field</a> の
                             <a>byte sequence</a>、そうでなければ null とします。
                         </li>
                         <li>
