@@ -359,7 +359,7 @@ HTML および関連 API、CSS 仕様シリーズ、HTTP 仕様シリーズ 🌐
 - [Web Cryptography Level 2](https://jp.htmlspecs.com/webcrypto-2/)（[Source](https://www.w3.org/TR/2025/WD-webcrypto-2-20250422/) ![Working Draft](https://img.shields.io/badge/WD-e66e33)）
 - [Modern Algorithms in the Web Cryptography API](https://jp.htmlspecs.com/webcrypto-modern-algos/)（[Source](https://wicg.github.io/webcrypto-modern-algos/) ![Draft](https://img.shields.io/badge/Draft-ffcc00)）
 - [Subresource Integrity (SRI) 2](https://jp.htmlspecs.com/sri-2/)（[Source](https://www.w3.org/TR/2026/WD-sri-2-20260320/) ![Working Draft](https://img.shields.io/badge/WD-e66e33)）
-- [Content Security Policy Level 3](https://jp.htmlspecs.com/CSP3/)（[Source](https://www.w3.org/TR/2026/WD-CSP3-20261027/) ![Working Draft](https://img.shields.io/badge/WD-e66e33)）
+- [Content Security Policy Level 3](https://jp.htmlspecs.com/CSP3/)（[Source](https://www.w3.org/TR/2026/WD-CSP3-20261208/) ![Working Draft](https://img.shields.io/badge/WD-e66e33)）
 - [Content Security Policy: Embedded Enforcement](https://jp.htmlspecs.com/csp-embedded-enforcement/)（[Source](https://www.w3.org/TR/2026/WD-csp-embedded-enforcement-20261119/) ![Working Draft](https://img.shields.io/badge/WD-e66e33)）
 - [Connection Allowlists](https://jp.htmlspecs.com/connection-allowlists/)（[Source](https://w3c.github.io/connection-allowlists/) ![Draft](https://img.shields.io/badge/Draft-ffcc00)）
 - [Secure Contexts](https://jp.htmlspecs.com/secure-contexts/)（[Source](https://www.w3.org/TR/2023/CRD-secure-contexts-20231110/) ![Candidate Recommendation Draft](https://img.shields.io/badge/CRD-e2a669)）
