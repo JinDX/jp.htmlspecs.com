@@ -1109,7 +1109,7 @@ readable stream tee" data-noexport id="branches-of-a-readable-stream-tee">分岐
                 id="ref-for-underlying-source④">基礎のソース</a>にバックプレッシャーシグナルが送られます。
         </p>
         <p>パイプ処理はReadableストリームとWritableストリームを<a data-link-type="dfn" href="#lock"
-                id="ref-for-lock①">ロック</a>し、パイプ動作中は操作できなくなります。これによって実装は重要な最適化を行えます。例えば、基礎のソースから基礎のシンクへ直接データを受け渡し、中間キューをバイパスすることが可能です。
+                id="ref-for-lock①">ロック</a>し、パイプ動作中は操作できなくなります。これによって実装は重要な最適化を行えます。例えば、基礎のソースから基礎のシンクへ直接データを受け渡し、多くの中間キューをバイパスすることが可能です。
         </p>
         <h3 class="heading settled" data-level="2.5" id="queuing-strategies"><span class="secno">2.5. </span><span
                 class="content">内部キューとキュー戦略</span><a class="self-link" href="#queuing-strategies"></a></h3>
@@ -14837,7 +14837,7 @@ callback <dfn class="dfn-paneled idl-code" data-dfn-type="callback" data-export 
                 <p>指定した<a data-link-type="dfn" href="#chunk" id="ref-for-chunk⑦③">チャンク</a>値の有限かつ非負なサイズを計算して返す関数です。
                 </p>
                 <p>結果は<a data-link-type="dfn" href="#backpressure"
-                        id="ref-for-backpressure①⑤">バックプレッシャー</a>の判定に使われ、該当する<code>desiredSize</code>プロパティ（<code
+                        id="ref-for-backpressure①⑤">バックプレッシャー</a>の判定に使われ、キュー戦略が使用される場所に応じた<code>desiredSize</code>プロパティ（<code
                         class="idl"><a data-link-type="idl" href="#rs-default-controller-desired-size" id="ref-for-rs-default-controller-desired-size③">defaultController.desiredSize</a></code>、<code
                         class="idl"><a data-link-type="idl" href="#rbs-controller-desired-size" id="ref-for-rbs-controller-desired-size③">byteController.desiredSize</a></code>、<code
                         class="idl"><a data-link-type="idl" href="#default-writer-desired-size" id="ref-for-default-writer-desired-size⑦">writer.desiredSize</a></code>）に現れます。読み取りストリームの場合は<a
@@ -15248,9 +15248,9 @@ interface <dfn class="dfn-paneled idl-code" data-dfn-type="interface" data-expor
                     <ol>
                         <li data-md>
                             <p><a data-link-type="dfn" href="https://webidl.spec.whatwg.org/#invoke-a-callback-function"
-                                    id="ref-for-invoke-a-callback-function①⑧">invoke</a> <var>strategy</var>["<code
+                                    id="ref-for-invoke-a-callback-function①⑧">呼び出し</a>の対象を <var>strategy</var>["<code
                                     class="idl"><a data-link-type="idl" href="#dom-queuingstrategy-size" id="ref-for-dom-queuingstrategy-size④">size</a></code>"]
-                                に引数リスト« <var>chunk</var> »で渡した結果を返す。</p>
+                                とし、引数リスト« <var>chunk</var> »で呼び出した結果を返す。</p>
                     </ol>
             </ol>
         </div>
@@ -15259,7 +15259,7 @@ interface <dfn class="dfn-paneled idl-code" data-dfn-type="interface" data-expor
         <p>以下の抽象演算は複数種類のストリームの実装を支援するためのもので、上記の主要セクションには含めていません。</p>
         <h3 class="heading settled" data-level="8.1" id="queue-with-sizes"><span class="secno">8.1. </span><span
                 class="content">サイズ付きキュー</span><a class="self-link" href="#queue-with-sizes"></a></h3>
-        <p>この仕様のストリームは「サイズ付きキュー」データ構造を使い、値とそのサイズを格納します。各仕様オブジェクトは、必ず[[queue]]と[[queueTotalSize]]というペアの内部スロットを持ちます。[[queue]]は<a
+        <p>この仕様のストリームは「サイズ付きキュー」データ構造を使い、値とそのサイズを格納します。サイズ付きキューを持つ各仕様オブジェクトは、必ず[[queue]]と[[queueTotalSize]]というペアの内部スロットを持ちます。[[queue]]は<a
                 data-link-type="dfn" href="https://infra.spec.whatwg.org/#list" id="ref-for-list②⓪">リスト</a>型の<a
                 data-link-type="dfn" href="#value-with-size"
                 id="ref-for-value-with-size">サイズ付き値</a>のリストで、[[queueTotalSize]]はJavaScriptの<code
@@ -15270,13 +15270,13 @@ interface <dfn class="dfn-paneled idl-code" data-dfn-type="interface" data-expor
                 href="#chunk"
                 id="ref-for-chunk⑦⑨">チャンク</a>サイズをすべて加算する方式とは<em>等価ではありません</em>（ただしチャンク間のサイズの差が極端に大きい場合（~10<sup>15</sup>）や、兆単位でエンキューした場合のみ差が出ます）。
         </p>
-        <p>以下で、<dfn class="dfn-paneled" data-dfn-type="dfn" data-noexport id="value-with-size">サイズ付き値</dfn>は、2つの<a
-                data-link-type="dfn" href="https://infra.spec.whatwg.org/#struct" id="ref-for-struct⑤">構造体</a><a
+        <p>以下で、<dfn class="dfn-paneled" data-dfn-type="dfn" data-noexport id="value-with-size">サイズ付き値</dfn>は、<a
+                data-link-type="dfn" href="https://infra.spec.whatwg.org/#struct" id="ref-for-struct⑤">構造体</a>であり、2つの<a
                 data-link-type="dfn" href="https://infra.spec.whatwg.org/#struct-item"
                 id="ref-for-struct-item①①">要素</a>（<dfn class="dfn-paneled" data-dfn-for="value-with-size"
                 data-dfn-type="dfn" data-noexport id="value-with-size-value">value</dfn>と<dfn class="dfn-paneled"
                 data-dfn-for="value-with-size" data-dfn-type="dfn" data-noexport
-                id="value-with-size-size">size</dfn>）を持つものです。</p>
+                id="value-with-size-size">size</dfn>）を持ちます。</p>
         <div class="algorithm" data-algorithm="DequeueValue">
 
             <dfn class="dfn-paneled" data-dfn-type="abstract-op" data-lt="DequeueValue" data-noexport
@@ -16526,7 +16526,7 @@ more data" id="readablestream-need-more-data">さらにデータを必要とす�
                 id="ref-for-readablestream-current-byob-request-view③">現在の BYOB 要求ビュー</a>が null でなければ、
             そこへ<a data-link-type="dfn" href="https://webidl.spec.whatwg.org/#arraybufferview-write"
                 id="ref-for-arraybufferview-write">書き込み</a>、その後、そのビューを用いて<a data-link-type="dfn"
-                href="#readablestream-enqueue" id="ref-for-readablestream-enqueue①">エンキューする</a>を呼び出すべきである。
+                href="#readablestream-enqueue" id="ref-for-readablestream-enqueue①">エンキューする</a>操作を呼び出すべきである。
             <a data-link-type="dfn" href="#readablestream-current-byob-request-view"
                 id="ref-for-readablestream-current-byob-request-view④">現在の BYOB 要求ビュー</a>が null である場合、
             または手元にあるバイト数が<a data-link-type="dfn" href="#readablestream-current-byob-request-view"
@@ -16534,7 +16534,7 @@ more data" id="readablestream-need-more-data">さらにデータを必要とす�
                 href="https://webidl.spec.whatwg.org/#buffersource-byte-length"
                 id="ref-for-buffersource-byte-length">バイト長</a>を超える場合に限り、
             <a data-link-type="dfn" href="#readablestream-enqueue"
-                id="ref-for-readablestream-enqueue②">エンキューする</a>へ渡す新しい <code
+                id="ref-for-readablestream-enqueue②">エンキューする</a>操作に渡す新しい <code
                 class="idl"><a data-link-type="idl" href="https://webidl.spec.whatwg.org/#ArrayBufferView" id="ref-for-ArrayBufferView⑦">ArrayBufferView</a></code>
             を<a data-link-type="dfn" href="https://webidl.spec.whatwg.org/#arraybufferview-create"
                 id="ref-for-arraybufferview-create">作成する</a>べきである。これにより不要なコピーを避け、
@@ -17545,7 +17545,7 @@ chunk" id="writablestreamdefaultwriter-write-a-chunk">書き込む</dfn>には
                 href="#example-basic-duplex"></a>JavaScriptで作る典型的な複合ストリームの例は、<a href="#example-both">§ 10.8
                 同じ基礎リソースをラップする{readable, writable}ストリームペア</a>にあります。この例では両側への影響の伝播を示しています。
         </p>
-        <p>もう一つは非同期で複合ストリームを取得する場合（例えば接続確立後など）の扱いです。推奨パターンは、構築可能なクラスを作り、promiseを返すプロパティで複合ストリームオブジェクトを返すことです。この複合ストリームは非同期でしか得られない情報（接続データ等）も公開できます。コンテナクラス側で、両端をまとめて閉じるAPIなども持たせられます。
+        <p>もう一つは非同期で複合ストリームを取得する場合（例えば接続確立後など）の扱いです。推奨パターンは、構築可能なクラスを作り、promiseを返すプロパティを設け、そのpromiseが実際の複合ストリームオブジェクトで充足されるようにすることです。この複合ストリームは非同期でしか得られない情報（接続データ等）も公開できます。コンテナクラス側で、両端をまとめて閉じるAPIなども持たせられます。
         </p>
         <p class="example" id="example-duplex-with-container"><a class="self-link"
                 href="#example-duplex-with-container"></a>この複合ストリームのより複雑な例は、まだ仕様策定中ですが<code>WebSocketStream</code>です。詳しくは<a
