@@ -565,6 +565,7 @@ HTML および関連 API、CSS 仕様シリーズ、HTTP 仕様シリーズ 🌐
 - [CSS Shapes Module Level 1](https://jp.htmlspecs.com/css/css-shapes-1/)（[Source](https://www.w3.org/TR/2025/CRD-css-shapes-1-20250612/) ![Candidate Recommendation Draft](https://img.shields.io/badge/CRD-e2a669)）
 - [CSS Positioned Layout Module Level 3](https://jp.htmlspecs.com/css/css-position-3/)（[Source](https://www.w3.org/TR/2025/WD-css-position-3-20251007/) ![Working Draft](https://img.shields.io/badge/WD-e66e33)）
 - [CSS Positioned Layout Module Level 4](https://jp.htmlspecs.com/css/css-position-4/)（[Source](https://www.w3.org/TR/2025/WD-css-position-4-20251007/) ![Working Draft](https://img.shields.io/badge/WD-e66e33)）
+- [CSS Spatial Layout Module Level 1](https://jp.htmlspecs.com/css/css-spatial-1/)（[Source](https://www.w3.org/TR/2026/WD-css-spatial-1-20261218/) ![Working Draft](https://img.shields.io/badge/WD-e66e33)）
 - [CSS Box Sizing Module Level 3](https://jp.htmlspecs.com/css/css-sizing-3/)（[Source](https://www.w3.org/TR/2026/WD-css-sizing-3-20260904/) ![Working Draft](https://img.shields.io/badge/WD-e66e33)）
 - [CSS Box Sizing Module Level 4](https://jp.htmlspecs.com/css/css-sizing-4/)（[Source](https://www.w3.org/TR/2026/WD-css-sizing-4-20260904/) ![Working Draft](https://img.shields.io/badge/WD-e66e33)）
 - [CSS Box Alignment Module Level 3](https://jp.htmlspecs.com/css/css-align-3/)（[Source](https://www.w3.org/TR/2026/WD-css-align-3-20261008/) ![Working Draft](https://img.shields.io/badge/WD-e66e33)）
