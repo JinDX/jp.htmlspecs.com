@@ -805,12 +805,12 @@ The name and trademarks of copyright holders may NOT be used in advertising or p
     <p><span class="conform dc" id="conform-mustProduceOFF">展開・再構築した
       テーブルデータは [<cite><a href="#ref-OFF">OFF</a></cite>]
       仕様の形式で格納しなければならない。</span><span class="conform dc" id="conform-mustCalculateCheckSum">各
-      再構築エントリーは有効な checkSum を持たなければならず、
-      デコーダーは各テーブルの checkSum を再計算しなければならない。</span>
+      再構築されたテーブルディレクトリーのエントリーは有効な checkSum を持たなければならず、
+      デコーダーはデコードされた各テーブルの checkSum を再計算しなければならない。</span>
       また、<span class=tt>glyf</span> と <span class=tt>loca</span> への
       変更を伴う変換により、<span class="conform dc" id="conform-mustRecalculateHeadCheckSum">デコーダーは、
       フォント全体の <span class=tt>checkSumAdjustment</span> を再計算し、
-      更新値を <span class=tt>head</span> に格納しなければならない。</span></p>
+      更新値を <span class=tt>head</span> テーブルに格納しなければならない。</span></p>
 
     <div class="note">
       <p>変換済みテーブルの有無を既知のタグのフラグ値だけで
@@ -831,7 +831,7 @@ The name and trademarks of copyright holders may NOT be used in advertising or p
     <p>現行 WOFF2 では、次の三種のテーブルに変換を適用できる：
       輪郭データの <span class=tt>glyf</span>、<span class=tt>loca</span>
       （<span class=tt>glyf</span> 内の各字形のオフセット）、および
-      水平メトリクスの <span class=tt>hmtx</span>。フォントに存在する場合に適用する。
+      字形の水平メトリクスの <span class=tt>hmtx</span>。フォントに存在する場合に適用する。
       オーサリングツールは、
       <a href="#loca_table_format">5.3 項</a>と
       <a href="#table_order">5.5 項</a>の追加制約を考慮して、適用可能な変換を使える。<span class=tt>glyf</span> の変換は
@@ -857,7 +857,7 @@ The name and trademarks of copyright holders may NOT be used in advertising or p
         サブルーチン化を保って入出力サイズを最小化するかを選べる。</p>
     </div>
 
-    <p>WOFF 2.0 の変換は、SFNT に内在する冗長性を
+    <p>WOFF 2.0 で一部のテーブルに適用する変換は、SFNT に内在する冗長性を
       減らし、または除去し、フォントデータストリームを再構成して
       エントロピー符号化を効率化する。再構築データは、
       入力フォントの機能を完全に保持するが、
@@ -1013,7 +1013,7 @@ The name and trademarks of copyright holders may NOT be used in advertising or p
     <p>変換済み <span class=tt>glyf</span> を読むと、デコードは
       字形ごとに反復する。各字形について、変換済み
       <span class=tt>glyf</span> が参照する各ストリームから 0 バイト以上を読む。
-      再構築時には、各字形の新しいテーブル内の
+      再構築時には、各字形の新たに再構築した字形テーブル内の
       オフセットも保存する。これらのデータ全体が、
       再構築した <span class=tt>loca</span> の内容になる
       （詳細は後述の<a href="#loca_table_format">5.3 項</a>の、
@@ -1025,7 +1025,7 @@ The name and trademarks of copyright holders may NOT be used in advertising or p
     <p>再構築は、次の手順で符号化された
       字形の種類（単純、複合、空）を決めることから始まる：</p>
 
-    <p>nContour から Int16 を読み、再構築する TrueType の numberOfContours
+    <p>nContour ストリームから Int16 を読み、再構築する TrueType 字形の numberOfContours フィールド
       に格納する。解釈は TrueType と
       同じで、ゼロなら空、
       正なら単純字形で値は輪郭数、
@@ -1036,9 +1036,9 @@ The name and trademarks of copyright holders may NOT be used in advertising or p
     <h4 id="EmptyGlyph-0">空字形のデコード</h4>
 
     <p>空字形（nContour = 0）の再構築は単純で、
-      レコード数を増やし、<span class=tt>loca</span> に
-      <span class=tt>loca[n] = loca[n-1]</span> のエントリーを作る。<span class=tt>bboxBitmap</span> が、
-      ボックス値が
+      字形レコード数を増やし、<span class=tt>loca</span> に
+      <span class=tt>loca[n] = loca[n-1]</span> のエントリーを作る。<span class=tt>bboxBitmap</span> のフラグが、
+      バウンディングボックス値が
       <span class=tt>bboxStream</span> に明示的にあると示す場合、デコーダーは、
       <span class="conform ua" id="conform-mustRejectNonEmptyBBox2">WOFF2 ファイルを無効として
       拒否しなければならない</span>。</p>
@@ -1049,7 +1049,7 @@ The name and trademarks of copyright holders may NOT be used in advertising or p
 
     <p>単純字形（nContour &gt; 0）では、次のように続ける：</p>
     <ol>
-    <li>nPoints から numberOfContours 個の 255UInt16 を読む。それぞれは
+    <li>nPoints ストリームから numberOfContours 個の 255UInt16 を読む。それぞれは
       各輪郭の点数である。累積和を計算して
       1 を引き、
       endPtsOfContours[] に変換する。例えば [2, 4] なら、
@@ -1057,11 +1057,11 @@ The name and trademarks of copyright holders may NOT be used in advertising or p
       総和が字形の全点数 nPoints となる。この例では、
       nPoints は 6 である。</li>
 
-    <li>flags から nPoints 個の UInt8 を読む。それぞれが再構築する
-      輪郭の一点に対応する。フラグバイトの
+    <li>flags ストリームから nPoints 個の UInt8 を読む。それぞれが再構築する
+      字形輪郭の一点に対応する。フラグバイトの
       解釈は<a href="#triplet_decoding">5.2 項</a>で詳述する。</li>
 
-    <li>各点について（nPoints 回）、glyph から座標
+    <li>各点について（nPoints 回）、glyph ストリームから座標
       バイトを読む。その数は前の手順のフラグ
       バイトで決まり、(flag &lt; 0x7f) が 0～83
       なら 1 バイト、84～119 なら 2 バイト、
@@ -1072,7 +1072,7 @@ The name and trademarks of copyright holders may NOT be used in advertising or p
       符号化を使って再構築した字形に格納する。
       [<cite><a href="#ref-OFF">OFF</a></cite>] 5.3.3 項を参照。</li>
 
-    <li>glyph から 255UInt16 を一つ読む。これは
+    <li>glyph ストリームから 255UInt16 を一つ読む。これは
       命令のバイト数 instructionLength である。</li>
 
     <li>instructionStream から instructionLength バイトを読み、
@@ -1127,28 +1127,28 @@ The name and trademarks of copyright holders may NOT be used in advertising or p
       1a に戻る。
 
     <p>3a. いずれかのフラグで FLAG_WE_HAVE_INSTRUCTIONS
-     （ビット 8）が設定されていれば、glyph から命令を読み、
+     （ビット 8）が設定されていれば、glyph ストリームから命令を読み、
      上記の手順 4 と 5 と同じ処理で
      再構築した字形に格納する。
 
     <h4 id="BoundingBox">バウンディングボックスのデコード</h4>
 
-    <p>単純・複合字形とも、ボックスのビットベクトルの
-      対応ビットが設定されていれば、bbox から 4 個の Int16 を追加で読み、
+    <p>単純・複合字形とも、バウンディングボックスのビットベクトルの
+      対応ビットが設定されていれば、bbox ストリームから 4 個の Int16 を追加で読み、
       それぞれ xMin、yMin、xMax、yMax として、
       再構築した字形の対応フィールドに記録する。
       単純字形で対応ビットが
       未設定なら、輪郭の x、y 座標の最小・
-      最大値を計算してボックスを導出し、格納する。</p>
+      最大値を計算してバウンディングボックスを導出し、格納する。</p>
 
     <p><span class="conform ff" id="conform-mustHaveCompositeBBox">
-      複合字形には明示的なボックスが必要である</span>。
+      複合字形には明示的なバウンディングボックスが必要である</span>。
       計算が複雑で、
       複合字形の命令と各構成要素のスケールを考慮して
-      構成要素への参照を解決する必要があり、
+      構成字形への参照を解決する必要があり、
       純粋なストリーミングデコードと相容れないためである。
       <span class="conform ua" id="conform-mustRejectNoCompositeBBox">デコーダーは、
-      複合字形レコードにボックス情報があるか確認し、
+      複合字形レコードにバウンディングボックス情報があるか確認し、
       それが欠けるフォントを読み込んではならない</span>。</p>
       </section>
     </section><section id="triplet_decoding"><h3 id="triplet_decoding-0"><span class='secno'>5.2. </span>可変長 X・Y 座標のデコード</h3>
